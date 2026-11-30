@@ -13,7 +13,7 @@ import { formatMoney } from "@/lib/money";
 import { COACH_FREE_NAME, coachPlanLabel, parseCoachTiers } from "@/lib/pi-koc";
 import { premiumFeatures, TierIcon } from "@/components/koc/premium";
 import { Crown } from "lucide-react";
-import { isAppRequest } from "@/server/app-client";
+import { isAppRequest, isIosAppRequest } from "@/server/app-client";
 import { requireCenter } from "@/server/center/context";
 import { centerPlans, subscriptionLabel } from "@/server/center/plans";
 import { db } from "@/server/db";
@@ -28,13 +28,14 @@ export const metadata: Metadata = { title: "Abonelik" };
 
 export default async function SubscriptionPage() {
   const ctx = await requireCenter("subscription.view");
-  const [settings, activeStudents, staff, payments, inApp] = await Promise.all([
+  const [settings, activeStudents, staff, payments, inApp, iosApp] = await Promise.all([
     getSiteSettings(),
     db.centerStudent.count({ where: { centerId: ctx.center.id, status: "ACTIVE" } }),
     db.centerMember.count({ where: { centerId: ctx.center.id, isActive: true } }),
     db.centerSubscriptionPayment.findMany({ where: { centerId: ctx.center.id }, orderBy: { createdAt: "desc" } }),
     // Mobil uygulamada fiyat, satın alma ve havale bilgisi gösterilmez (Google Play ödeme politikası)
     isAppRequest(),
+    isIosAppRequest(),
   ]);
   const access = CENTER_ACCESS_LABEL[ctx.access.state];
   const plans = centerPlans(settings);
@@ -56,6 +57,7 @@ export default async function SubscriptionPage() {
           whatsapp={whatsapp}
           payments={payments}
           inApp={inApp}
+          codeBox={!iosApp}
         />
       </>
     );

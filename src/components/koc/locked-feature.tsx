@@ -3,7 +3,7 @@ import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { COACH_FEATURES, parseCoachTiers, type CoachFeature } from "@/lib/pi-koc";
-import { isAppRequest } from "@/server/app-client";
+import { isAppRequest, isIosAppRequest } from "@/server/app-client";
 import { getSiteSettings } from "@/server/site";
 
 /** Ücretsiz pakette kilitli özellik: gizlenmez, ne işe yaradığı ve hangi pakette açıldığı gösterilir. */
@@ -11,7 +11,7 @@ export async function LockedFeature({ feature, className, compact }: { feature: 
   const tier = parseCoachTiers((await getSiteSettings()).piKocTiers)[0];
   const info = COACH_FEATURES[feature];
   // Mobil uygulamada fiyat gösterilmez (Google Play ödeme politikası)
-  const inApp = await isAppRequest();
+  const [inApp, iosApp] = await Promise.all([isAppRequest(), isIosAppRequest()]);
   const unlock = tier ? `${tier.name} paketinde açılır (${tier.students} öğrenci)${inApp ? "" : ` · ayda ${tier.priceTl.toLocaleString("tr-TR")} ₺`}` : "Ücretli pakette açılır";
   return (
     <div className={cn("rounded-3xl border border-dashed border-ink-200 bg-slate-50/70 p-5", className)} data-locked={feature}>
@@ -25,9 +25,11 @@ export async function LockedFeature({ feature, className, compact }: { feature: 
           <p className="mt-2 text-xs font-semibold text-brand-700">{unlock}</p>
         </div>
       </div>
-      <Link href="/koc/abonelik" className={buttonClasses("outline", "sm", "mt-4 w-full sm:w-auto")}>
-        {inApp ? "Paket kodu gir" : "Paketleri gör"}
-      </Link>
+      {iosApp ? null : (
+        <Link href="/koc/abonelik" className={buttonClasses("outline", "sm", "mt-4 w-full sm:w-auto")}>
+          {inApp ? "Paket kodu gir" : "Paketleri gör"}
+        </Link>
+      )}
     </div>
   );
 }

@@ -8,6 +8,21 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'session.dart';
 
+/// iOS Firebase ayarı derlemede verilir (GoogleService-Info.plist depoya konmaz; Codemagic ortam değişkenlerinden):
+/// --dart-define=FIREBASE_IOS_APP_ID=… FIREBASE_IOS_API_KEY=… FIREBASE_SENDER_ID=… FIREBASE_PROJECT_ID=…
+/// Verilmezse iOS'ta bildirimler kapalı kalır. Android google-services.json'dan okur.
+FirebaseOptions? _iosOptions() {
+  const appId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
+  if (appId.isEmpty) return null;
+  return const FirebaseOptions(
+    apiKey: String.fromEnvironment('FIREBASE_IOS_API_KEY'),
+    appId: appId,
+    messagingSenderId: String.fromEnvironment('FIREBASE_SENDER_ID'),
+    projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
+    iosBundleId: 'com.pikampus.app',
+  );
+}
+
 /// Uygulama kapalıyken gelen mesajı FCM kendisi gösterir; burada iş yok.
 @pragma('vm:entry-point')
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {}
@@ -33,7 +48,7 @@ class PushService {
   Future<void> initialize() async {
     if (kIsWeb) return;
     try {
-      await Firebase.initializeApp();
+      await Firebase.initializeApp(options: defaultTargetPlatform == TargetPlatform.iOS ? _iosOptions() : null);
       FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
       _ready = true;
     } catch (error) {

@@ -1,0 +1,56 @@
+# Pi Kampüs iOS uygulaması: Codemagic'te (bulut Mac) derlenir ve TestFlight'a yüklenir.
+# Depoda sır yok; anahtarlar Codemagic arayüzünde tutulur:
+#  - Ekip ayarları → Integrations → App Store Connect: API anahtarı, adı "Pi Kampus ASC" (App Manager rolü)
+#  - Ekip ayarları → Code signing identities: iOS dağıtım sertifikası (App Store Connect anahtarıyla oluşturulabilir)
+#    ve com.pikampus.app için App Store profili
+#  - Uygulama → Environment variables, grup "firebase_ios": FIREBASE_IOS_APP_ID, FIREBASE_IOS_API_KEY,
+#    FIREBASE_SENDER_ID, FIREBASE_PROJECT_ID (Firebase konsolu → Proje ayarları → iOS uygulaması)
+#  - APP_STORE_APPLE_ID: App Store Connect'teki uygulamanın sayısal kimliği (Uygulama bilgileri → Apple ID)
+
+workflows:
+  ios-testflight:
+    name: iOS → TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    working_directory: pikoc-mobil
+    integrations:
+      app_store_connect: Pi Kampus ASC
+    environment:
+      flutter: 3.41.7
+      xcode: latest
+      cocoapods: default
+      groups:
+        - firebase_ios
+      vars:
+        APP_STORE_APPLE_ID: "0000000000" # App Store Connect'te uygulama açılınca değiştirilecek
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.pikampus.app
+    scripts:
+      - name: Paketler
+        script: flutter pub get
+      - name: CocoaPods
+        script: cd ios && pod install --repo-update
+      - name: İmza profilleri
+        script: xcode-project use-profiles
+      - name: IPA derle
+        script: |
+          # Yapı numarası TestFlight'taki son numaranın bir fazlası (ilk yüklemede pubspec'teki numara)
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          PUBSPEC=$(grep '^version:' pubspec.yaml | sed 's/.*+//')
+          BUILD_NUMBER=$(( ${LATEST:-0} >= PUBSPEC ? ${LATEST:-0} + 1 : PUBSPEC ))
+          echo "Yapı numarası: $BUILD_NUMBER"
+          flutter build ipa --release \
+            --build-number="$BUILD_NUMBER" \
+            --export-options-plist=/Users/builder/export_options.plist \
+            --dart-define=FIREBASE_IOS_APP_ID="$FIREBASE_IOS_APP_ID" \
+            --dart-define=FIREBASE_IOS_API_KEY="$FIREBASE_IOS_API_KEY" \
+            --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

@@ -190,11 +190,33 @@ class AccountScreen extends StatelessWidget {
             style: TextStyle(color: Brand.b700, fontWeight: FontWeight.w700, fontSize: 15),
           ),
         ),
+        // Hesap silme talebi uygulamanın içinden (App Store 5.1.1(v), Google Play hesap silme şartı)
+        TextButton(
+          key: const Key('delete-account'),
+          onPressed: () => _requestDeletion(context, session),
+          style: TextButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+          child: const Text('Hesabımı sil', style: TextStyle(color: Brand.ink500, fontWeight: FontWeight.w600, fontSize: 13)),
+        ),
         Center(
           child: Text('${config.appName} · sürüm ${ConfigScope.versionOf(context)}', style: const TextStyle(fontSize: 12, color: Brand.ink400)),
         ),
       ],
     );
+  }
+}
+
+Future<void> _requestDeletion(BuildContext context, Session session) async {
+  final ok = await confirm(
+    context,
+    'Hesabınızın ve kişisel verilerinizin silinmesini istiyor musunuz? Açık dersleriniz ve ödemeleriniz kontrol edildikten sonra hesabınız en geç 30 gün içinde silinir; silinen hesap geri getirilemez.',
+    ok: 'Silme talebi gönder',
+  );
+  if (!ok || !context.mounted) return;
+  try {
+    final res = await session.api.post('/ben/silme-talebi');
+    if (context.mounted) showMessage(context, (res['message'] as String?) ?? 'Talebiniz alındı.');
+  } catch (error) {
+    if (context.mounted) showMessage(context, errorText(error), error: true);
   }
 }
 

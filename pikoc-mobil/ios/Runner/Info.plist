@@ -6,11 +6,17 @@
 		<string>Koçunla online görüşmede görüntün için kamera kullanılır.</string>
 		<key>NSMicrophoneUsageDescription</key>
 		<string>Koçunla online görüşmede sesin için mikrofon kullanılır.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Beyaz tahtaya ya da kuruma göndereceğin fotoğrafı seçmek için fotoğraflarına erişilir.</string>
+		<!-- Görüşme arka planda sesle sürer; bildirimler için remote-notification. (voip CallKit gerektirir, kullanılmıyor.) -->
 		<key>UIBackgroundModes</key>
 		<array>
 			<string>audio</string>
-			<string>voip</string>
+			<string>remote-notification</string>
 		</array>
+		<!-- Yalnızca standart HTTPS şifrelemesi: App Store'da her yüklemede ihracat sorusu sorulmasın -->
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
@@ -24,7 +30,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>pikoc</string>
+		<string>Pi Kampüs</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>

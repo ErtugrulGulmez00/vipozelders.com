@@ -2,7 +2,7 @@ name: pikoc
 description: "Pi Kampüs: Pi Koç öğrenci takibi, özel ders ve kurum paneli tek uygulamada."
 publish_to: 'none'
 
-version: 1.0.2+6
+version: 1.0.3+7
 
 environment:
   sdk: ^3.11.5

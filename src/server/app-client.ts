@@ -8,3 +8,12 @@ import { headers } from "next/headers";
 export async function isAppRequest(): Promise<boolean> {
   return /PiKampusApp/.test((await headers()).get("user-agent") ?? "");
 }
+
+/**
+ * iOS uygulaması (iPhone; iPad WebView'ı masaüstü gibi görünür, bu yüzden "Android değil" diye bakılır). App Store 3.1.1:
+ * uygulama içinde kodla paket/özellik açılmaz; kod kutusu ve "Paket kodu gir" iOS'ta gizlenir, kod sitede girilir.
+ */
+export async function isIosAppRequest(): Promise<boolean> {
+  const agent = (await headers()).get("user-agent") ?? "";
+  return /PiKampusApp/.test(agent) && !/Android/i.test(agent);
+}

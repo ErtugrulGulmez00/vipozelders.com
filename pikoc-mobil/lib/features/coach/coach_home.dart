@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -172,7 +173,12 @@ class _CoachHomeState extends State<CoachHome> {
           onMeet: (s) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MeetingScreen(studentId: s.str('id')))),
         ),
         if (!center.flag('writable'))
-          const _Banner(text: 'Abonelik süresi doldu: panel salt okunur. Kayıtlarınız duruyor; paket kodunuz varsa Hesap → Paketler bölümünden girebilirsiniz.')
+          // iOS'ta uygulama içinde kod girilmez (App Store 3.1.1)
+          _Banner(
+            text: defaultTargetPlatform == TargetPlatform.iOS
+                ? 'Abonelik süresi doldu: panel salt okunur. Kayıtlarınız duruyor.'
+                : 'Abonelik süresi doldu: panel salt okunur. Kayıtlarınız duruyor; paket kodunuz varsa Hesap → Paketler bölümünden girebilirsiniz.',
+          )
         else if (center.str('status') == 'TRIAL' && center.strOrNull('trialEndsAt') != null)
           _Banner(text: 'Ücretsiz deneme ${dayMonth(center.str('trialEndsAt').substring(0, 10))} tarihine kadar.', soft: true),
         const SizedBox(height: 18),
