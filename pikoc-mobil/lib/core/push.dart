@@ -13,7 +13,8 @@ import 'session.dart';
 /// Verilmezse iOS'ta bildirimler kapalı kalır. Android google-services.json'dan okur.
 FirebaseOptions? _iosOptions() {
   const appId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
-  if (appId.isEmpty) return null;
+  // Gerçek kimlik "1:<numara>:ios:<…>" biçimindedir; boş ya da yer tutucu değerde Firebase hiç başlatılmaz
+  if (!appId.startsWith('1:')) return null;
   return const FirebaseOptions(
     apiKey: String.fromEnvironment('FIREBASE_IOS_API_KEY'),
     appId: appId,
@@ -48,7 +49,11 @@ class PushService {
   Future<void> initialize() async {
     if (kIsWeb) return;
     try {
-      await Firebase.initializeApp(options: defaultTargetPlatform == TargetPlatform.iOS ? _iosOptions() : null);
+      final ios = defaultTargetPlatform == TargetPlatform.iOS;
+      final options = ios ? _iosOptions() : null;
+      // iOS'ta GoogleService-Info.plist yok: ayar verilmediyse Firebase hiç başlatılmaz (bildirimler kapalı)
+      if (ios && options == null) return;
+      await Firebase.initializeApp(options: options);
       FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
       _ready = true;
     } catch (error) {
