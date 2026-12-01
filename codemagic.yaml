@@ -22,7 +22,7 @@ workflows:
       groups:
         - firebase_ios
       vars:
-        APP_STORE_APPLE_ID: "0000000000" # App Store Connect'te uygulama açılınca değiştirilecek
+        APP_STORE_APPLE_ID: "6841450849" # App Store Connect → Pi Kampüs → App Information → Apple ID
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.pikampus.app
