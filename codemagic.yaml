@@ -1,8 +1,8 @@
 # Pi Kampüs iOS uygulaması: Codemagic'te (bulut Mac) derlenir ve TestFlight'a yüklenir.
 # Depoda sır yok; anahtarlar Codemagic arayüzünde tutulur:
 #  - Ekip ayarları → Integrations → App Store Connect: API anahtarı, adı "Pi Kampus ASC" (App Manager rolü)
-#  - Ekip ayarları → Code signing identities: iOS dağıtım sertifikası (App Store Connect anahtarıyla oluşturulabilir)
-#    ve com.pikampus.app için App Store profili
+#  - Uygulama → Environment variables, grup "ios_signing": CERTIFICATE_PRIVATE_KEY (dağıtım sertifikasının özel anahtarı,
+#    .pem dosyasının tamamı; gizli). Sertifika ve com.pikampus.app App Store profili derlemede otomatik alınır/oluşturulur.
 #  - Uygulama → Environment variables, grup "firebase_ios": FIREBASE_IOS_APP_ID, FIREBASE_IOS_API_KEY,
 #    FIREBASE_SENDER_ID, FIREBASE_PROJECT_ID (Firebase konsolu → Proje ayarları → iOS uygulaması)
 #  - APP_STORE_APPLE_ID: App Store Connect'teki uygulamanın sayısal kimliği (Uygulama bilgileri → Apple ID)
@@ -21,18 +21,20 @@ workflows:
       cocoapods: default
       groups:
         - firebase_ios
+        - ios_signing
       vars:
         APP_STORE_APPLE_ID: "6841450849" # App Store Connect → Pi Kampüs → App Information → Apple ID
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.pikampus.app
     scripts:
       - name: Paketler
         script: flutter pub get
       - name: CocoaPods
         script: cd ios && pod install --repo-update
-      - name: İmza profilleri
-        script: xcode-project use-profiles
+      - name: İmza (sertifika ve profil App Store Connect'ten)
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "com.pikampus.app" --type IOS_APP_STORE --certificate-key=@env:CERTIFICATE_PRIVATE_KEY --create
+          keychain add-certificates
+          xcode-project use-profiles
       - name: IPA derle
         script: |
           # Yapı numarası TestFlight'taki son numaranın bir fazlası (ilk yüklemede pubspec'teki numara)
