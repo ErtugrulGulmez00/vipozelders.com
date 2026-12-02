@@ -37,7 +37,7 @@ export default function KocSignupPage({ searchParams }: PageProps<"/pi-koc/kayit
             <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.1] tracking-tight">
               Öğrencilerinizi <span className="text-brand-400">tek panelden</span> takip edin
             </h1>
-            <p className="mt-3 text-ink-200">Hesabınız hemen açılır, kart bilgisi istemeyiz. Ücretsiz paket süresizdir.</p>
+            <p className="mt-3 text-ink-200">Hesabınız hemen açılır, kart bilgisi istemeyiz.<span className="pk-no-ios"> Ücretsiz paket süresizdir.</span></p>
             <ul className="mt-8 space-y-4">
               {POINTS.map(({ Icon, text }) => (
                 <li key={text} className="flex items-center gap-3 text-ink-100">
@@ -72,7 +72,7 @@ async function SignupCard({ searchParams }: { searchParams: Promise<Record<strin
   const freeStudents = settings.piKocFreeStudents;
   return (
     <>
-      <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink-900">{freeStudents > 0 ? `${freeStudents} öğrenciye kadar ücretsiz` : "Pi Koç hesabınızı açın"}</h2>
+      <h2 className="pk-no-ios font-display text-2xl font-extrabold tracking-tight text-ink-900">{freeStudents > 0 ? `${freeStudents} öğrenciye kadar ücretsiz` : "Pi Koç hesabınızı açın"}</h2>
       <p className="mt-1 mb-6 text-sm text-slate-500">
         {user ? "Mevcut hesabınıza Pi Koç ekleyin." : "Bir dakikada hesabınızı açın, ilk öğrencinizi ekleyin."}
       </p>

@@ -110,8 +110,7 @@ body {
 .pk-ios a[href*="/kurum/abonelik"],
 .pk-ios a[href*="%2Fabonelik"],
 .pk-ios a[href*="/pi-koc"],
-.pk-ios a[href*="/kurumlar-icin"],
-.pk-ios a[href*="/ogretmen-ol"] {
+.pk-ios a[href*="/kurumlar-icin"] {
   display: none !important;
 }
 

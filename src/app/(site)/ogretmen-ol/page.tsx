@@ -114,7 +114,7 @@ export default async function BecomeTeacherPage() {
                   <dd className="font-semibold text-emerald-700">Ücretsiz</dd>
                 </div>
                 {tiers.map((t) => (
-                  <div key={t.students} className="flex justify-between gap-3">
+                  <div key={t.students} className="pk-no-ios flex justify-between gap-3">
                     <dt>Pi Koç {t.name}, {t.students} öğrenciye kadar</dt>
                     <dd className="font-semibold">{t.priceTl.toLocaleString("tr-TR")} ₺ / ay</dd>
                   </div>
@@ -124,7 +124,7 @@ export default async function BecomeTeacherPage() {
                   <dd className="font-bold text-emerald-700">Yok</dd>
                 </div>
               </dl>
-              <p className="mt-2 text-xs text-slate-500">Fiyatlara KDV dahildir. Ücretli paketlerde PDF&apos;ten deneme aktarımı, konu analizi, otomatik veli raporu ve aramada öne çıkma açılır.</p>
+              <p className="pk-no-ios mt-2 text-xs text-slate-500">Fiyatlara KDV dahildir. Ücretli paketlerde PDF&apos;ten deneme aktarımı, konu analizi, otomatik veli raporu ve aramada öne çıkma açılır.</p>
             </div>
           )}
           <div>
@@ -150,7 +150,8 @@ export default async function BecomeTeacherPage() {
             <h2 className="text-lg font-bold text-slate-900">Sık sorulan sorular</h2>
             <div className="mt-4 space-y-3">
               {faq.map((item) => (
-                <details key={item.q} className="rounded-xl border border-slate-200 bg-white p-4">
+                // Paket fiyatı geçen sorular iOS uygulamasında gizli (App Store 3.1.1)
+                <details key={item.q} className={`rounded-xl border border-slate-200 bg-white p-4${/paket/i.test(item.a) ? " pk-no-ios" : ""}`}>
                   <summary className="cursor-pointer list-none font-semibold text-slate-900 [&::-webkit-details-marker]:hidden">{item.q}</summary>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.a}</p>
                 </details>

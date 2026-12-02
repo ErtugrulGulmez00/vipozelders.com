@@ -2,12 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/api.dart';
 import '../../core/door_icons.dart';
 import '../../core/pi_logo.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
+import '../../core/web_page.dart';
 
 /// Giriş: sitedeki gibi tek hesap, üç kapı (Pi Koç, özel ders, kurum). Hesabın o kapıda tarafı yoksa doğru kapı söylenir.
 /// Görünüm her zaman açık renktir (telefon karanlık modda olsa da).
@@ -45,6 +47,20 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Kayıt sayfası: iOS'ta uygulamanın içinde (paket ve fiyatlar gizli), Android'de tarayıcıda
+  Future<void> _signup(String path) async {
+    if (!_ios) return _open(path);
+    // Önceki hesabın web oturumu kaldıysa kayıt sayfası onunla açılmasın
+    try {
+      await WebViewCookieManager().clearCookies();
+    } catch (_) {}
+    if (!mounted) return;
+    final title = path.startsWith('/ogretmen-ol') ? 'Öğretmen başvurusu' : 'Kayıt';
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WebPageScreen(title: title, url: '${AppConfig.siteUrl}$path')));
   }
 
   void _open(String path) => launchUrl(Uri.parse('${AppConfig.siteUrl}$path'), mode: LaunchMode.externalApplication);
@@ -239,7 +255,7 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Kapıya göre kayıt düğmesi ve kısa not
   List<Widget> _footer() {
     Widget primary(String text, String path) => OutlinedButton(
-      onPressed: () => _open(path),
+      onPressed: () => _signup(path),
       style: OutlinedButton.styleFrom(
         backgroundColor: Brand.b50,
         foregroundColor: Brand.b700,
@@ -263,20 +279,19 @@ class _LoginScreenState extends State<LoginScreen> {
       style: const TextStyle(fontSize: 13, color: Brand.ink500),
     );
     Widget link(String text, String path) => TextButton(
-      onPressed: () => _open(path),
+      onPressed: () => _signup(path),
       child: Text(
         text,
         style: const TextStyle(color: Brand.b700, fontWeight: FontWeight.w700),
       ),
     );
-    // iOS: koç ve kurum tanıtım/satış sayfalarına bağlantı yok (App Store 3.1.1); veli/öğrenci kaydı kalır
-    if (defaultTargetPlatform == TargetPlatform.iOS && _door != Door.ozel) {
-      return [note(_door == Door.koc ? 'Öğrenciyseniz bilgilerinizi koçunuz verir.' : 'Kurum personelinin giriş bilgilerini kurum yöneticisi verir.')];
-    }
+    // iOS: kurum satış sayfasına bağlantı yok; ücretsiz koç ve öğretmen kaydı uygulamanın içinde, fiyatsız açılır (App Store 3.1.1)
+    if (_ios && _door == Door.kurum) return [note('Kurum personelinin giriş bilgilerini kurum yöneticisi verir.')];
     return switch (_door) {
-      Door.koc => [primary('Koç olarak ücretsiz başlayın', '/pi-koc'), const SizedBox(height: 10), note('Öğrenciyseniz bilgilerinizi koçunuz verir.')],
+      Door.koc => [primary('Koç olarak ücretsiz başlayın', _ios ? '/pi-koc/kayit' : '/pi-koc'), const SizedBox(height: 10), note('Öğrenciyseniz bilgilerinizi koçunuz verir.')],
       Door.ozel => [
-        if (defaultTargetPlatform != TargetPlatform.iOS) ...[primary('Öğretmen olarak başvurun', '/ogretmen-ol'), const SizedBox(height: 4)],
+        primary('Öğretmen olarak başvurun', '/ogretmen-ol'),
+        const SizedBox(height: 4),
         link('Veli / öğrenci olarak kaydolun', '/kayit'),
         note('Öğretmen bulmak ve ders talebi göndermek ücretsizdir.'),
       ],

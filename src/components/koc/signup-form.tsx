@@ -33,7 +33,9 @@ function Consent() {
 }
 
 function TierSelect({ tiers, chosen, freeStudents }: { tiers: Tier[]; chosen: number | null; freeStudents: number }) {
+  // iOS uygulamasında paket seçimi gizli; hesap ücretsiz açılır (App Store 3.1.1)
   return (
+    <div className="pk-no-ios">
     <Field
       label="Hangi paketle başlamak istersiniz?"
       htmlFor="ks-students"
@@ -48,6 +50,7 @@ function TierSelect({ tiers, chosen, freeStudents }: { tiers: Tier[]; chosen: nu
         ))}
       </Select>
     </Field>
+    </div>
   );
 }
 
