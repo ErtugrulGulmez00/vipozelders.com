@@ -47,24 +47,24 @@ function Meter({ Icon, label, value, ratio, hint }: { Icon: typeof Users; label:
   );
 }
 
-export function CoachPlanOverview({ plan, usage, next, kocHref, packagesHref, codeHref }: { plan: CoachPlan; usage: PlanUsage; next: CoachTier | null; kocHref: string; packagesHref: string; codeHref: string }) {
+export function CoachPlanOverview({ plan, usage, next, kocHref, packagesHref, codeHref, iosApp = false }: { iosApp?: boolean; plan: CoachPlan; usage: PlanUsage; next: CoachTier | null; kocHref: string; packagesHref: string; codeHref: string }) {
   const free = !plan.paid;
   const name = free ? COACH_FREE_NAME : coachTierName(plan.studentLimit);
   return (
     <section className="relative overflow-hidden rounded-3xl bg-ink-950 text-white shadow-lg">
       <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-brand-600/35 blur-3xl" aria-hidden />
       <div className="pointer-events-none absolute -bottom-28 left-1/4 size-64 rounded-full bg-gold-400/15 blur-3xl" aria-hidden />
-      <div className={cn("relative grid", free && "lg:grid-cols-[1.05fr_1fr]")}>
+      <div className={cn("relative grid", free && !iosApp && "lg:grid-cols-[1.05fr_1fr]")}>
         {/* Kullanım hakları */}
         <div className="p-6 sm:p-7">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <TierIcon students={free ? 0 : plan.studentLimit} />
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-gold-300">Pi Koç paketiniz</p>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-gold-300">{iosApp ? "Pi Koç hesabınız" : "Pi Koç paketiniz"}</p>
                 <p className="text-xl font-extrabold">
                   {name}
-                  <span className="ml-2 align-middle text-sm font-semibold text-ink-300">
+                  <span className="pk-no-ios ml-2 align-middle text-sm font-semibold text-ink-300">
                     {free ? "ücretsiz" : plan.state === "promo" ? "deneme kodu" : plan.state === "trial" ? "deneme" : "ücretli"}
                   </span>
                 </p>
@@ -96,7 +96,7 @@ export function CoachPlanOverview({ plan, usage, next, kocHref, packagesHref, co
         </div>
 
         {/* Ücretli pakette */}
-        {free ? (
+        {free && !iosApp ? (
           <div className="border-t border-white/10 bg-white/[0.04] p-6 sm:p-7 lg:border-l lg:border-t-0">
             <p className="flex items-center gap-2 text-lg font-extrabold">
               <Crown className="size-5 text-gold-400" aria-hidden /> Ücretli pakete geçerseniz

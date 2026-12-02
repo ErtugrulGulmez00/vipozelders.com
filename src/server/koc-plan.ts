@@ -103,7 +103,7 @@ export async function applyTemplate(ctx: CenterContext, studentId: string, templ
   await kocStudentOrThrow(ctx, studentId);
   const template = (await planTemplates(ctx.center.id)).find((t) => t.id === templateId);
   if (!template) throw new CenterError("Şablon bulunamadı.");
-  if (template.premium && !coachFeatureOpen(ctx.coach, "templates")) throw new CenterError("Bu şablon hazır program kütüphanesinde; ücretli pakette açılır.");
+  if (template.premium && !coachFeatureOpen(ctx.coach, "templates")) throw new CenterError("Bu şablon hazır program kütüphanesinde; hesabınızda açık değil.");
   const start = weekStartOf(weekStart);
   const existing = await db.centerStudyPlanItem.findMany({ where: { studentId, date: { gte: dateStringToDbDate(start), lt: dateStringToDbDate(addDaysToDateString(start, 7)) } }, select: { date: true, subject: true, topic: true } });
   const key = (date: string, subject: string, topic: string | null) => `${date}|${subject}|${topic ?? ""}`;

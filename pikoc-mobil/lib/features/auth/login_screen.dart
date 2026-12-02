@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -268,11 +269,14 @@ class _LoginScreenState extends State<LoginScreen> {
         style: const TextStyle(color: Brand.b700, fontWeight: FontWeight.w700),
       ),
     );
+    // iOS: koç ve kurum tanıtım/satış sayfalarına bağlantı yok (App Store 3.1.1); veli/öğrenci kaydı kalır
+    if (defaultTargetPlatform == TargetPlatform.iOS && _door != Door.ozel) {
+      return [note(_door == Door.koc ? 'Öğrenciyseniz bilgilerinizi koçunuz verir.' : 'Kurum personelinin giriş bilgilerini kurum yöneticisi verir.')];
+    }
     return switch (_door) {
       Door.koc => [primary('Koç olarak ücretsiz başlayın', '/pi-koc'), const SizedBox(height: 10), note('Öğrenciyseniz bilgilerinizi koçunuz verir.')],
       Door.ozel => [
-        primary('Öğretmen olarak başvurun', '/ogretmen-ol'),
-        const SizedBox(height: 4),
+        if (defaultTargetPlatform != TargetPlatform.iOS) ...[primary('Öğretmen olarak başvurun', '/ogretmen-ol'), const SizedBox(height: 4)],
         link('Veli / öğrenci olarak kaydolun', '/kayit'),
         note('Öğretmen bulmak ve ders talebi göndermek ücretsizdir.'),
       ],

@@ -47,7 +47,14 @@ export function CenterFlash({ code }: { code: string | string[] | undefined }) {
   ) : null;
 }
 
-export function SubscriptionBanner({ access, canManage }: { access: CenterAccess; canManage: boolean }) {
+export function SubscriptionBanner({ access, canManage, iosApp = false }: { access: CenterAccess; canManage: boolean; iosApp?: boolean }) {
+  if (iosApp) {
+    return access.state === "expired" ? (
+      <Alert tone="error" title="Panel salt okunur" className="mb-6">
+        Kayıtlarınızın hepsi duruyor; yeni kayıt ve değişiklik şu an kapalı.
+      </Alert>
+    ) : null;
+  }
   const link = canManage ? (
     <Link href="/kurum/abonelik" className="font-semibold underline">
       Aboneliği görüntüle

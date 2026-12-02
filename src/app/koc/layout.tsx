@@ -9,6 +9,7 @@ import { getSiteSettings } from "@/server/site";
 import { KocShell } from "@/components/koc/koc-shell";
 import type { PanelNavItem } from "@/components/panel/nav-links";
 import { notificationScope, notificationScopeWhere, sideSwitches } from "@/lib/sides";
+import { isIosAppRequest } from "@/server/app-client";
 import { requireCenter } from "@/server/center/context";
 import { db } from "@/server/db";
 import { sideFacts } from "@/server/sides";
@@ -28,6 +29,8 @@ export default async function KocLayout({ children }: { children: React.ReactNod
     db.centerStudent.count({ where: { centerId: ctx.center.id, status: "ACTIVE" } }),
   ]);
   const freePlan = Boolean(ctx.coach && !ctx.coach.paid);
+  // iOS uygulamasında paket menüsü, yükseltme kutusu ve paket uyarısı yok (App Store 3.1.1)
+  const iosApp = await isIosAppRequest();
   const now = new Date();
   const overLimitDaysLeft = ctx.center.overLimitSince ? Math.max(0, Math.ceil((ctx.center.overLimitSince.getTime() + OVER_LIMIT_GRACE_DAYS * 86_400_000 - now.getTime()) / 86_400_000)) : null;
   const nextTier = freePlan ? (parseCoachTiers((await getSiteSettings()).piKocTiers)[0] ?? null) : null;
@@ -42,11 +45,11 @@ export default async function KocLayout({ children }: { children: React.ReactNod
     { href: "/koc/lgs-tercih", label: "LGS tercih robotu", icon: <School /> },
     { href: "/koc/yks-tercih", label: "YKS tercih robotu", icon: <University /> },
     { href: "/koc/tahsilat", label: "Tahsilat", icon: <Wallet />, locked: !coachFeatureOpen(ctx.coach, "fees") },
-    { href: "/koc/abonelik", label: "Paketler", icon: <Crown />, accent: true, tag: freePlan ? "Yükselt" : undefined },
+    ...(iosApp ? [] : [{ href: "/koc/abonelik", label: "Paketler", icon: <Crown />, accent: true, tag: freePlan ? "Yükselt" : undefined }]),
     { href: "/koc/hesap", label: "Hesap", icon: <UserCog />, also: ["/koc/bildirimler"] },
   ];
   return (
-    <KocShell user={ctx.user} nav={nav} switchLinks={sideSwitches(facts, "koc")} unread={unread} usage={{ active, limit: ctx.center.studentLimit }} banner={ctx.coach ? <CoachPlanBanner plan={ctx.coach} active={active} overLimitDaysLeft={overLimitDaysLeft} /> : null} upgrade={freePlan ? <SidebarUpgrade next={nextTier} /> : undefined}>
+    <KocShell user={ctx.user} nav={nav} switchLinks={sideSwitches(facts, "koc")} unread={unread} usage={{ active, limit: ctx.center.studentLimit }} banner={ctx.coach ? <CoachPlanBanner plan={ctx.coach} active={active} overLimitDaysLeft={overLimitDaysLeft} iosApp={iosApp} /> : null} upgrade={freePlan && !iosApp ? <SidebarUpgrade next={nextTier} /> : undefined}>
       {children}
     </KocShell>
   );

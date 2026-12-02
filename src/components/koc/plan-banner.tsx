@@ -4,7 +4,17 @@ import type { CoachPlan } from "@/lib/pi-koc";
 
 /** Pi Koç panelinin tepesindeki paket uyarısı: sınır aşımı, biten ücretli paket, eski deneme. */
 /** overLimitDaysLeft: sınır aşımında fazlaların kendiliğinden arşive alınmasına kalan gün */
-export function CoachPlanBanner({ plan, active, overLimitDaysLeft }: { plan: CoachPlan; active: number; overLimitDaysLeft?: number | null }) {
+export function CoachPlanBanner({ plan, active, overLimitDaysLeft, iosApp = false }: { plan: CoachPlan; active: number; overLimitDaysLeft?: number | null; iosApp?: boolean }) {
+  if (iosApp) {
+    // iOS uygulaması: yalnızca neden kayıt girilemediği söylenir, paket ve ödeme sözü yok
+    if (plan.paid || active <= plan.studentLimit) return null;
+    return (
+      <Alert tone="error" title={`Hesabınızda en fazla ${plan.studentLimit} aktif öğrenci olabilir; ${active} aktif öğrenciniz var`} className="mb-6">
+        Kayıtlarınızın hepsi duruyor, ancak yeni kayıt girilemiyor. Öğrencilerim sayfasından öğrencileri arşive alarak {plan.studentLimit} öğrenciye inin.
+        {overLimitDaysLeft !== null && overLimitDaysLeft !== undefined ? ` ${overLimitDaysLeft} gün içinde inmezseniz en son eklenen ${active - plan.studentLimit} öğrenci kendiliğinden arşive alınır (kayıtları silinmez).` : null}
+      </Alert>
+    );
+  }
   const link = (
     <Link href="/koc/abonelik" className="font-semibold underline">
       Paketler ve ödeme

@@ -24,7 +24,7 @@ export default async function KocNewStudentPage() {
       />
       {full ? (
         <Alert tone="warning" title="Öğrenci sınırınız doldu" className="mb-6">
-          Yeni öğrenci için bir öğrenciyi arşive alın ya da daha büyük pakete geçin (Hesap ve abonelik).
+          Yeni öğrenci için bir öğrenciyi arşive alın<span className="pk-no-ios"> ya da daha büyük pakete geçin (Hesap ve abonelik)</span>.
         </Alert>
       ) : null}
       <Card className="max-w-3xl">

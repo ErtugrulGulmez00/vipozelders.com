@@ -202,7 +202,7 @@ export async function PlacementRobot({ exam, centerId, sp, basePath, listLocked 
             <EmptyState
               icon={<Search />}
               title={exam === "LGS" ? "LGS puanı ya da yüzdelik dilim girin" : "Puan ya da başarı sırası girin"}
-              description={listLocked ? "Sonuçlar güvenli, uygun ve riskli diye ayrılır. Öğrenciye tercih listesi hazırlamak ücretli pakette." : "Öğrenci seçerseniz son girilen puanı hatırlanır ve bulduğunuz okulları tercih listesine ekleyebilirsiniz."}
+              description={listLocked ? "Sonuçlar güvenli, uygun ve riskli diye ayrılır. Öğrenciye tercih listesi hazırlama bu hesapta kapalı." : "Öğrenci seçerseniz son girilen puanı hatırlanır ve bulduğunuz okulları tercih listesine ekleyebilirsiniz."}
             />
           ) : (
             <Card>

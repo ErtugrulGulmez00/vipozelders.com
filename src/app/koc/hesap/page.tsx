@@ -7,6 +7,7 @@ import { PasswordForm } from "@/components/panel/password-form";
 import { Badge, Card, CardBody, CardHeader, DescriptionList, PageHeader } from "@/components/ui/primitives";
 import { CENTER_ACCESS_LABEL } from "@/lib/center/labels";
 import { formatDate } from "@/lib/dates";
+import { isIosAppRequest } from "@/server/app-client";
 import { requireCenter } from "@/server/center/context";
 import { coachFeatureOpen, coachPlanLabel, formatHours } from "@/lib/pi-koc";
 import { coachMeetingStatus } from "@/server/koc-meeting-usage";
@@ -17,6 +18,7 @@ export const metadata: Metadata = { title: "Hesap ve abonelik" };
 
 export default async function KocAccountPage() {
   const ctx = await requireCenter();
+  const iosApp = await isIosAppRequest();
   const [active, meetings, center] = await Promise.all([
     db.centerStudent.count({ where: { centerId: ctx.center.id, status: "ACTIVE" } }),
     coachMeetingStatus(ctx.center.id),
@@ -28,10 +30,10 @@ export default async function KocAccountPage() {
   const access = CENTER_ACCESS_LABEL[ctx.access.state];
   return (
     <>
-      <PageHeader title="Hesap ve abonelik" />
+      <PageHeader title={iosApp ? "Hesap" : "Hesap ve abonelik"} />
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <Card>
-          <CardHeader title="Paketiniz" action={ctx.coach?.state === "free" ? <Badge tone="slate">Ücretsiz</Badge> : <Badge tone={access.tone}>{access.label}</Badge>} />
+          <CardHeader title={iosApp ? "Kullanımınız" : "Paketiniz"} action={ctx.coach?.state === "free" ? <Badge tone="slate">Ücretsiz</Badge> : <Badge tone={access.tone}>{access.label}</Badge>} />
           <CardBody className="space-y-4">
             <DescriptionList
               items={[
@@ -51,8 +53,8 @@ export default async function KocAccountPage() {
               <RateBar value={Math.min(1, meetingRatio)} tone={meetingRatio >= 1 ? "rose" : meetingRatio > 0.8 ? "amber" : "brand"} />
               <p className="mt-1 text-xs text-slate-500">
                 {meetings.policy.hard
-                  ? `Ücretsiz pakette görüşme başına en fazla ${meetings.policy.maxMeetingMinutes} dakika; aylık süre dolunca yeni görüşme açılmaz.`
-                  : "Görüşme süresi serbest; aylık süreyi aşarsanız görüşme kesilmez, bir üst paket önerilir."}
+                  ? `${iosApp ? "Görüşme" : "Ücretsiz pakette görüşme"} başına en fazla ${meetings.policy.maxMeetingMinutes} dakika; aylık süre dolunca yeni görüşme açılmaz.`
+                  : "Görüşme süresi serbest; aylık süreyi aşarsanız görüşme kesilmez."}
               </p>
             </div>
             {ctx.can("subscription.view") ? (
@@ -71,7 +73,7 @@ export default async function KocAccountPage() {
         <Card>
           <CardHeader
             title="Otomatik veli raporu"
-            description={autoOpen ? "Her pazar akşamı gider; rapor sizin adınızla çıkar, Pi Koç imzası olmaz." : "Ücretsiz pakette ayda bir (ayın ilk pazarı) gider. Ücretli pakette her hafta ve sizin markanızla."}
+            description={autoOpen ? "Her pazar akşamı gider; rapor sizin adınızla çıkar, Pi Koç imzası olmaz." : iosApp ? "Ayda bir (ayın ilk pazarı) gider." : "Ücretsiz pakette ayda bir (ayın ilk pazarı) gider. Ücretli pakette her hafta ve sizin markanızla."}
           />
           <CardBody>
             <AutoReportForm enabled={center.coachAutoReport} weekly={autoOpen} />

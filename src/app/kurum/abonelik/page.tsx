@@ -42,6 +42,24 @@ export default async function SubscriptionPage() {
   const coach = ctx.center.kind === "COACH";
   const usage = activeStudents / Math.max(ctx.center.studentLimit, 1);
   const whatsapp = toWhatsAppNumber(settings.contactPhone);
+  // iOS uygulaması: bildirimden gelinse de yalnızca hesabın durumu görünür; paket, fiyat ve ödeme yok (App Store 3.1.1)
+  if (iosApp) {
+    return (
+      <>
+        <PageHeader title="Hesap durumu" />
+        <Card className="max-w-xl">
+          <CardBody>
+            <DescriptionList
+              items={[
+                { label: "Geçerlilik", value: (coach ? ctx.coach?.endsAt : ctx.access.endsAt) ? formatDate((coach ? ctx.coach?.endsAt : ctx.access.endsAt)!) : "Süresiz" },
+                { label: "Aktif öğrenci", value: `${activeStudents} / ${ctx.center.studentLimit}` },
+              ]}
+            />
+          </CardBody>
+        </Card>
+      </>
+    );
+  }
   // Pi Koç: ayrı, sade abonelik görünümü (paket durumu, paketler, gruplu özellikler, ödeme)
   if (coach && ctx.coach) {
     return (
@@ -57,7 +75,6 @@ export default async function SubscriptionPage() {
           whatsapp={whatsapp}
           payments={payments}
           inApp={inApp}
-          codeBox={!iosApp}
         />
       </>
     );

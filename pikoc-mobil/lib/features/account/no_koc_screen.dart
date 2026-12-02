@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -11,6 +12,8 @@ class NoKocScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = SessionScope.of(context);
+    // iOS'ta kayıt/satış sayfasına yönlendirme yok (App Store 3.1.1)
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     return Scaffold(
       appBar: AppBar(title: const Text('Pi Koç')),
       body: Padding(
@@ -20,9 +23,9 @@ class NoKocScreen extends StatelessWidget {
           children: [
             Text('Bu hesapla Pi Koç kaydınız yok', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
-            const Text('Öğrenciyseniz koçunuzun size verdiği kullanıcı adıyla girin. Koçsanız sitede ücretsiz denemeyi başlatabilirsiniz; özel ders ve kurum hesapları Pi Kampüs uygulamasındadır.'),
+            Text(ios ? 'Öğrenciyseniz koçunuzun size verdiği kullanıcı adıyla girin.' : 'Öğrenciyseniz koçunuzun size verdiği kullanıcı adıyla girin. Koçsanız sitede ücretsiz denemeyi başlatabilirsiniz; özel ders ve kurum hesapları Pi Kampüs uygulamasındadır.'),
             const SizedBox(height: 20),
-            FilledButton(onPressed: () => launchUrl(Uri.parse('${AppConfig.siteUrl}/pi-koc'), mode: LaunchMode.externalApplication), child: const Text('Pi Koç ile ücretsiz başla')),
+            if (!ios) FilledButton(onPressed: () => launchUrl(Uri.parse('${AppConfig.siteUrl}/pi-koc'), mode: LaunchMode.externalApplication), child: const Text('Pi Koç ile ücretsiz başla')),
             const SizedBox(height: 8),
             OutlinedButton(onPressed: session.logout, child: const Text('Başka hesapla gir')),
           ],

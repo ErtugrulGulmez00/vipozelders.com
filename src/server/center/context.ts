@@ -191,7 +191,7 @@ export async function centerAction(
 /** Pi Koç ücretsiz paketinde kilitli özelliğin işlemi: kilitliyse hata durumu, açıksa null. */
 export function coachFeatureLocked(ctx: CenterContext, feature: CoachFeature): ActionState | null {
   if (coachFeatureOpen(ctx.coach, feature)) return null;
-  return failure(`${COACH_FEATURES[feature].title} ücretli pakette açılır. Hesap ve abonelik sayfasından paketinizi seçebilirsiniz.`);
+  return failure(`${COACH_FEATURES[feature].title} hesabınızda açık değil.`);
 }
 
 /** Kurum içindeki işlemler: hem genel işlem kaydına hem kuruma bağlı olarak yazılır. */

@@ -104,6 +104,17 @@ body {
   display: none !important;
 }
 
+/* iOS uygulaması: dijital paket satışına götüren bağlantı ve kutular gizlenir (App Store 3.1.1). Alınmış haklar aynen çalışır. */
+.pk-ios .pk-no-ios,
+.pk-ios a[href*="/koc/abonelik"],
+.pk-ios a[href*="/kurum/abonelik"],
+.pk-ios a[href*="%2Fabonelik"],
+.pk-ios a[href*="/pi-koc"],
+.pk-ios a[href*="/kurumlar-icin"],
+.pk-ios a[href*="/ogretmen-ol"] {
+  display: none !important;
+}
+
 /* LiveKit hazır bileşenleri için tam ekran sınıf */
 .classroom-root {
   height: 100dvh;

@@ -68,7 +68,7 @@ export async function coachMeetingAllowance(studentId: string, now = new Date())
   const perMeeting = policy.maxMeetingMinutes ?? (await loadSettings()).piKocFreeMeetingMinutes;
   const left = Math.floor(perMeeting - (now.getTime() - current.startedAt.getTime()) / 60_000);
   if (left < 1) {
-    return { ok: false, scope: "meeting", reason: `Bu görüşmenin ücretsiz paketteki süresi (${perMeeting} dk) doldu. ${MEETING_RESUME_MINUTES} dakika sonra yeni görüşme başlatabilir ya da ücretli pakete geçerek süre sınırını kaldırabilirsiniz.` };
+    return { ok: false, scope: "meeting", reason: `Bu görüşmenin süresi (${perMeeting} dk) doldu. ${MEETING_RESUME_MINUTES} dakika sonra yeni görüşme başlatabilirsiniz.` };
   }
   return { ...allowance, minutes: Math.min(allowance.minutes, left) };
 }
@@ -163,7 +163,7 @@ async function notifyPaidOverPool(now: Date): Promise<number> {
         userId: o.userId,
         type: "center.koc_meeting_pool",
         title: "Bu ayki görüşme süreniz doldu",
-        body: `Paketinizin aylık görüntülü görüşme süresi (${formatHours(policy.poolMinutes)}) doldu. Görüşmeleriniz kesilmez; düzenli olarak aşıyorsanız bir üst pakete geçin.`,
+        body: `Paketinizin aylık görüntülü görüşme süresi (${formatHours(policy.poolMinutes)}) doldu. Görüşmeleriniz kesilmez.`,
         link: "/koc/abonelik",
       });
     }

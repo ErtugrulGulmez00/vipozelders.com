@@ -12,6 +12,17 @@ export async function LockedFeature({ feature, className, compact }: { feature: 
   const info = COACH_FEATURES[feature];
   // Mobil uygulamada fiyat gösterilmez (Google Play ödeme politikası)
   const [inApp, iosApp] = await Promise.all([isAppRequest(), isIosAppRequest()]);
+  // iOS'ta paket adı, fiyat ve yönlendirme yok (App Store 3.1.1)
+  if (iosApp) {
+    return (
+      <div className={cn("flex items-center gap-3 rounded-3xl border border-dashed border-ink-200 bg-slate-50/70 p-5 text-sm text-slate-600", className)} data-locked={feature}>
+        <Lock className="size-4 shrink-0" aria-hidden />
+        <p>
+          <span className="font-semibold text-ink-900">{info.title}</span>: bu özellik hesabınızda açık değil.
+        </p>
+      </div>
+    );
+  }
   const unlock = tier ? `${tier.name} paketinde açılır (${tier.students} öğrenci)${inApp ? "" : ` · ayda ${tier.priceTl.toLocaleString("tr-TR")} ₺`}` : "Ücretli pakette açılır";
   return (
     <div className={cn("rounded-3xl border border-dashed border-ink-200 bg-slate-50/70 p-5", className)} data-locked={feature}>
@@ -25,11 +36,9 @@ export async function LockedFeature({ feature, className, compact }: { feature: 
           <p className="mt-2 text-xs font-semibold text-brand-700">{unlock}</p>
         </div>
       </div>
-      {iosApp ? null : (
-        <Link href="/koc/abonelik" className={buttonClasses("outline", "sm", "mt-4 w-full sm:w-auto")}>
-          {inApp ? "Paket kodu gir" : "Paketleri gör"}
-        </Link>
-      )}
+      <Link href="/koc/abonelik" className={buttonClasses("outline", "sm", "mt-4 w-full sm:w-auto")}>
+        {inApp ? "Paket kodu gir" : "Paketleri gör"}
+      </Link>
     </div>
   );
 }

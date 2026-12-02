@@ -32,7 +32,7 @@ export default async function NewStudentPage({ searchParams }: PageProps<"/kurum
       />
       {active >= ctx.center.studentLimit ? (
         <Alert tone="warning" className="mb-6" title="Öğrenci sınırına ulaştınız">
-          Planınızda en fazla {ctx.center.studentLimit} aktif öğrenci olabilir. Ayrılan öğrencileri “Ayrıldı” yapın ya da planınızı yükseltin.
+          Planınızda en fazla {ctx.center.studentLimit} aktif öğrenci olabilir. Ayrılan öğrencileri “Ayrıldı” yapın<span className="pk-no-ios"> ya da planınızı yükseltin</span>.
         </Alert>
       ) : null}
       {lead ? (

@@ -59,7 +59,6 @@ export function CoachSubscription({
   whatsapp,
   payments,
   inApp = false,
-  codeBox = true,
 }: {
   plan: CoachPlan;
   centerName: string;
@@ -70,8 +69,6 @@ export function CoachSubscription({
   whatsapp: string | null;
   payments: Payment[];
   inApp?: boolean;
-  /** iOS uygulamasında kod kutusu yok (App Store 3.1.1) */
-  codeBox?: boolean;
 }) {
   const tiers = parseCoachTiers(settings.piKocTiers);
   const usage = activeStudents / Math.max(studentLimit, 1);
@@ -109,7 +106,7 @@ export function CoachSubscription({
             Deneme kodunuzla bütün ücretli özellikler açık. Süre bitince ücretsiz pakete dönersiniz{inApp ? "." : "; devam etmek için aşağıdan bir paket seçebilirsiniz."}
           </p>
         ) : null}
-        {inApp && !codeBox ? null : inApp ? (
+        {inApp ? (
           <div id="kod" className="mt-4 border-t border-slate-100 pt-4" data-testid="app-code-box">
             <p className="text-sm font-semibold text-ink-900">Paket kodunuz var mı?</p>
             <p className="mt-1 text-sm text-slate-500">Daha fazla öğrenci ve özellik için size verilen kodu girin.</p>

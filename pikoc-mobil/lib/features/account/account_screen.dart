@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -38,8 +39,9 @@ class AccountScreen extends StatelessWidget {
     final view = session.view;
     final coach = view == AppView.coach;
     final views = me.views;
-    // Uygulama içinde açılan site sayfaları (sitedeki ayardan gelir; Paketler yalnızca koçta)
-    final pages = config.pages.where((p) => p['key'] != 'paketler' || coach).toList();
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    // Uygulama içinde açılan site sayfaları (sitedeki ayardan gelir; Paketler yalnızca koçta, iOS'ta Paketler ve fiyat geçen SSS yok: App Store 3.1.1)
+    final pages = config.pages.where((p) => p['key'] == 'paketler' ? coach && !ios : !(ios && p['key'] == 'sss')).toList();
     final initials = [me.firstName, me.lastName].where((p) => p.isNotEmpty).map((p) => p.characters.first.toUpperCase()).join();
     void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     return ListView(

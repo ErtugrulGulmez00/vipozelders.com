@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { isIosAppRequest } from "@/server/app-client";
 import { SubscriptionBanner } from "@/components/center/center-ui";
 import { NotificationChannelProvider } from "@/components/notification-channel";
 import { PanelShell } from "@/components/panel/panel-shell";
@@ -57,6 +58,8 @@ export default async function CenterLayout({ children }: { children: React.React
   const on = (key: CenterModuleKey) => !ctx.center.disabledModules.includes(key);
   const coachingHref = ctx.can("coaching.manage") && on("kocluk") ? "/kurum/kocluk" : ctx.can("resources.manage") && on("kaynaklar") ? "/kurum/kaynaklar" : null;
   // Yakın bölümler tek maddede (sayfada sekme olarak) durur; başlıklar menüyü işe göre ayırır.
+  // iOS uygulamasında abonelik satışı gösterilmez (App Store 3.1.1)
+  const iosApp = await isIosAppRequest();
   const items: (PanelNavItem & { permission?: CenterPermission; visible?: boolean })[] = [
     { href: "/kurum", label: "Özet", icon: <LayoutDashboard />, exact: true },
     { group: "Öğrenci takibi", href: "/kurum/ogrenciler", label: "Öğrenciler", icon: <Users />, permission: "students.view", also: ["/kurum/siniflar"] },
@@ -79,11 +82,12 @@ export default async function CenterLayout({ children }: { children: React.React
     { group: "Kurum", href: "/kurum/muhasebe", label: "Muhasebe", icon: <Wallet />, permission: "finance.view" },
     { group: "Kurum", href: "/kurum/personel", label: "Personel", icon: <UserRound />, permission: "staff.manage" },
     { group: "Kurum", href: "/kurum/ayarlar", label: "Kurum ayarları", icon: <Settings />, permission: "settings.manage" },
-    { group: "Kurum", href: "/kurum/abonelik", label: "Abonelik", icon: <CreditCard />, permission: "subscription.view" },
+    { group: "Kurum", href: "/kurum/abonelik", label: "Abonelik", icon: <CreditCard />, permission: "subscription.view", visible: !iosApp },
   ];
   if (ctx.memberships.length > 1) items.push({ group: "Kurum", href: "/kurum/kurum-sec", label: "Kurum değiştir", icon: <Repeat /> });
   items.push({ group: "Kurum", href: "/kurum/hesap", label: "Hesabım", icon: <UserRound /> });
   const nav: PanelNavItem[] = items
+    .filter((item) => item.visible !== false)
     .filter((item) => !item.permission || ctx.can(item.permission))
     .filter((item) => {
       const key = moduleForPath(item.href);
@@ -106,7 +110,7 @@ export default async function CenterLayout({ children }: { children: React.React
       nav={nav}
       switchLinks={sideSwitches(facts, "center")}
       hideSiteLink
-      banner={<SubscriptionBanner access={ctx.access} canManage={ctx.can("subscription.view")} />}
+      banner={<SubscriptionBanner access={ctx.access} canManage={ctx.can("subscription.view")} iosApp={iosApp} />}
       headerSlot={
         ctx.can("students.view") ? (
           <form action="/kurum/ogrenciler" method="get" role="search" className="max-w-md">

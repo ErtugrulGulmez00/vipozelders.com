@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: "#d63f1c" };
 
 // Pi Kampüs mobil uygulaması WebView'ı user-agent'a "PiKampusApp" ekler; sayfa boyanmadan önce işaretlenir.
-const APP_MODE_SCRIPT = "if(/PiKampusApp/.test(navigator.userAgent))document.documentElement.classList.add('pk-app')";
+const APP_MODE_SCRIPT = "if(/PiKampusApp/.test(navigator.userAgent)){document.documentElement.classList.add('pk-app');if(!/Android/i.test(navigator.userAgent))document.documentElement.classList.add('pk-ios')}";
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

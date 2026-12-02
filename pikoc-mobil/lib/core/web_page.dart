@@ -95,6 +95,10 @@ class WebPanelState extends State<WebPanel> {
             openRemoteFile(context, uri.replace(queryParameters: const {}).toString().replaceFirst(RegExp(r'\?$'), ''));
             return NavigationDecision.prevent;
           }
+          // iOS: paket ve kurum satış sayfaları uygulamada açılmaz (App Store 3.1.1)
+          if (internal && defaultTargetPlatform == TargetPlatform.iOS && RegExp(r'^/(pi-koc|kurumlar-icin|ogretmen-ol)(/|$)').hasMatch(uri.path)) {
+            return NavigationDecision.prevent;
+          }
           if (internal) {
             return NavigationDecision.navigate;
           }

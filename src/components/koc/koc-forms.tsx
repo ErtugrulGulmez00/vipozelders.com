@@ -473,7 +473,7 @@ export function ApplyTemplateForm({ studentId, weekStart, templates }: { student
           {templates.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
-              {t.locked ? " · ücretli pakette" : ""}
+              {t.locked ? " · kilitli" : ""}
             </option>
           ))}
         </Select>
@@ -481,7 +481,7 @@ export function ApplyTemplateForm({ studentId, weekStart, templates }: { student
       {chosen ? <p className="text-xs text-slate-500">{chosen.description}</p> : null}
       {chosen?.locked ? (
         <p className="text-xs font-semibold text-brand-700">
-          Hazır program kütüphanesi ücretli pakette.{" "}
+          Bu şablon hesabınızda açık değil.<span className="pk-no-ios"> Hazır program kütüphanesi ücretli pakette.</span>{" "}
           <a href="/koc/abonelik" className="underline">
             Paketleri gör
           </a>

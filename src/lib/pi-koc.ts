@@ -126,7 +126,7 @@ export function meetingAllowance(policy: MeetingPolicy, usedMinutes: number): Me
   const left = policy.poolMinutes - usedMinutes;
   if (!policy.hard) return { ok: true, minutes: PAID_MEETING_MINUTES, overPool: left <= 0 };
   if (left < 1) {
-    return { ok: false, reason: `Ücretsiz paketin bu ayki görüntülü görüşme süresi (${formatHours(policy.poolMinutes)}) doldu. Ücretli pakete geçerek görüşmeye devam edebilirsiniz.` };
+    return { ok: false, reason: `Bu ayki görüntülü görüşme süreniz (${formatHours(policy.poolMinutes)}) doldu. Ay başında yenilenir.` };
   }
   return { ok: true, minutes: Math.min(policy.maxMeetingMinutes ?? PAID_MEETING_MINUTES, Math.floor(left)), overPool: false };
 }

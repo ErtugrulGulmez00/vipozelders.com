@@ -176,10 +176,10 @@ class _CoachHomeState extends State<CoachHome> {
           // iOS'ta uygulama içinde kod girilmez (App Store 3.1.1)
           _Banner(
             text: defaultTargetPlatform == TargetPlatform.iOS
-                ? 'Abonelik süresi doldu: panel salt okunur. Kayıtlarınız duruyor.'
+                ? 'Panel salt okunur. Kayıtlarınız duruyor.'
                 : 'Abonelik süresi doldu: panel salt okunur. Kayıtlarınız duruyor; paket kodunuz varsa Hesap → Paketler bölümünden girebilirsiniz.',
           )
-        else if (center.str('status') == 'TRIAL' && center.strOrNull('trialEndsAt') != null)
+        else if (center.str('status') == 'TRIAL' && center.strOrNull('trialEndsAt') != null && defaultTargetPlatform != TargetPlatform.iOS)
           _Banner(text: 'Ücretsiz deneme ${dayMonth(center.str('trialEndsAt').substring(0, 10))} tarihine kadar.', soft: true),
         const SizedBox(height: 18),
         Row(

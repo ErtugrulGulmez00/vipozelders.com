@@ -73,7 +73,7 @@ export default async function KocReportPage({ params, searchParams }: PageProps<
           <CardBody>
             <ReportNoteForm studentId={id} weekStart={weekStart} note={report?.note ?? null} aiEnabled={aiConfigured() && aiLeft !== 0} />
             {aiLeft !== null && aiConfigured() ? (
-              <p className="mt-2 text-xs text-slate-500">{aiLeft ? `Ücretsiz pakette bu ay ${aiLeft} yapay zekâ taslağı hakkınız var.` : "Ücretsiz paketteki bu ayki yapay zekâ hakkınız kullanıldı; taslak verilerden yazılır."}</p>
+              <p className="mt-2 text-xs text-slate-500">{aiLeft ? `Bu ay ${aiLeft} yapay zekâ taslağı hakkınız var.` : "Bu ayki yapay zekâ hakkınız kullanıldı; taslak verilerden yazılır."}</p>
             ) : null}
           </CardBody>
         </Card>
