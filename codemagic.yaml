@@ -35,6 +35,12 @@ workflows:
           app-store-connect fetch-signing-files "com.pikampus.app" --type IOS_APP_STORE --certificate-key=@env:CERTIFICATE_PRIVATE_KEY --create
           keychain add-certificates
           xcode-project use-profiles
+      - name: Firebase ayarı (değerler yazılmaz, yalnızca biçim)
+        script: |
+          for v in FIREBASE_IOS_APP_ID FIREBASE_IOS_API_KEY FIREBASE_SENDER_ID FIREBASE_PROJECT_ID; do
+            val="${!v}"
+            echo "$v: ${#val} karakter, başı '${val:0:2}'"
+          done
       - name: IPA derle
         script: |
           # Yapı numarası TestFlight'taki son numaranın bir fazlası (ilk yüklemede pubspec'teki numara)

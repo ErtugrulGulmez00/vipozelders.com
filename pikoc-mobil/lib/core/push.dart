@@ -12,16 +12,25 @@ import 'session.dart';
 /// --dart-define=FIREBASE_IOS_APP_ID=… FIREBASE_IOS_API_KEY=… FIREBASE_SENDER_ID=… FIREBASE_PROJECT_ID=…
 /// Verilmezse iOS'ta bildirimler kapalı kalır. Android google-services.json'dan okur.
 FirebaseOptions? _iosOptions() {
-  const appId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
+  // Değerler Codemagic'e elle yapıştırılır: baştaki/sondaki boşluk ve tırnak temizlenir
+  String clean(String v) => v.trim().replaceAll(RegExp(r'''^["']+|["']+$'''), '');
+  final appId = clean(const String.fromEnvironment('FIREBASE_IOS_APP_ID'));
   // Gerçek kimlik "1:<numara>:ios:<…>" biçimindedir; boş ya da yer tutucu değerde Firebase hiç başlatılmaz
   if (!appId.startsWith('1:')) return null;
-  return const FirebaseOptions(
-    apiKey: String.fromEnvironment('FIREBASE_IOS_API_KEY'),
+  return FirebaseOptions(
+    apiKey: clean(const String.fromEnvironment('FIREBASE_IOS_API_KEY')),
     appId: appId,
-    messagingSenderId: String.fromEnvironment('FIREBASE_SENDER_ID'),
-    projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
+    messagingSenderId: clean(const String.fromEnvironment('FIREBASE_SENDER_ID')),
+    projectId: clean(const String.fromEnvironment('FIREBASE_PROJECT_ID')),
     iosBundleId: 'com.pikampus.app',
   );
+}
+
+/// Teşhis için ayarın biçimi (değerin kendisi yazılmaz)
+String _iosConfigShape() {
+  String shape(String v) => v.isEmpty ? 'boş' : '${v.length} karakter, "${v.substring(0, v.length < 2 ? v.length : 2)}…" ile başlıyor';
+  return 'APP_ID ${shape(const String.fromEnvironment('FIREBASE_IOS_APP_ID'))}; API_KEY ${const String.fromEnvironment('FIREBASE_IOS_API_KEY').isEmpty ? 'boş' : 'dolu'}; '
+      'SENDER_ID ${const String.fromEnvironment('FIREBASE_SENDER_ID').isEmpty ? 'boş' : 'dolu'}; PROJECT_ID ${const String.fromEnvironment('FIREBASE_PROJECT_ID').isEmpty ? 'boş' : 'dolu'}';
 }
 
 /// Uygulama kapalıyken gelen mesajı FCM kendisi gösterir; burada iş yok.
@@ -38,6 +47,9 @@ class PushService {
 
   bool _ready = false;
   bool _started = false;
+  // Kurulamadıysa nedeni: giriş yapılınca bir kez sunucuya bildirilir (Yönetim → Hatalar)
+  (String, String)? _problem;
+  final _reported = <String>{};
   String? _token;
   String? _registeredFor;
   Session? _session;
@@ -52,11 +64,15 @@ class PushService {
       final ios = defaultTargetPlatform == TargetPlatform.iOS;
       final options = ios ? _iosOptions() : null;
       // iOS'ta GoogleService-Info.plist yok: ayar verilmediyse Firebase hiç başlatılmaz (bildirimler kapalı)
-      if (ios && options == null) return;
+      if (ios && options == null) {
+        _problem = ('firebase-ayari-yok', _iosConfigShape());
+        return;
+      }
       await Firebase.initializeApp(options: options);
       FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
       _ready = true;
     } catch (error) {
+      _problem = ('firebase-baslatilamadi', '$error');
       debugPrint('Firebase başlatılamadı (bildirimler kapalı): $error');
     }
   }
@@ -68,6 +84,8 @@ class PushService {
     _session = session;
     _lifecycle = AppLifecycleListener(onResume: () {
       if (session.me != null) session.refreshMe().catchError((_) {});
+      // Kayıt önceki denemede olmadıysa (ör. iOS'ta APNs anahtarı gecikti, izin sonradan verildi) yeniden dene
+      if (_ready && session.me != null && _registeredFor == null) unawaited(_register());
     });
     session.addListener(_onSession);
     if (_ready) unawaited(_startMessaging());
@@ -96,13 +114,18 @@ class PushService {
       }));
       _onSession();
     } catch (error) {
+      _problem = ('dinleyici-kurulamadi', '$error');
+      _onSession();
       debugPrint('Bildirimler başlatılamadı: $error');
     }
   }
 
   void _onSession() {
     final me = _session?.me;
-    if (!_ready || me == null) return;
+    if (me == null) return;
+    final problem = _problem;
+    if (problem != null) unawaited(_report(problem.$1, problem.$2));
+    if (!_ready) return;
     final id = '${me.email ?? me.username}';
     if (_registeredFor == id) return;
     unawaited(_register());
@@ -114,6 +137,18 @@ class PushService {
     try {
       final settings = await FirebaseMessaging.instance.requestPermission();
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
+      // iOS: FCM anahtarı, Apple'ın (APNs) cihaz anahtarı gelmeden alınamaz; açılışta birkaç saniye gecikebilir
+      if (defaultTargetPlatform == TargetPlatform.iOS && _token == null) {
+        String? apns;
+        for (var i = 0; i < 15 && apns == null; i++) {
+          apns = await FirebaseMessaging.instance.getAPNSToken();
+          if (apns == null) await Future<void>.delayed(const Duration(seconds: 1));
+        }
+        if (apns == null) {
+          unawaited(_report('apns-anahtari-yok', 'İzin: ${settings.authorizationStatus.name}; 15 sn içinde APNs anahtarı gelmedi'));
+          return;
+        }
+      }
       // Sunucu FCM HTTP v1 "token" hedeflemesi kullanır
       // ignore: deprecated_member_use
       _token ??= await FirebaseMessaging.instance.getToken();
@@ -122,8 +157,22 @@ class PushService {
       await session.api.post('/cihazlar', {'token': token, 'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android'});
       _registeredFor = '${session.me?.email ?? session.me?.username}';
     } catch (error) {
+      unawaited(_report('cihaz-kaydedilemedi', '$error'));
       debugPrint('Cihaz kaydedilemedi: $error');
     }
+  }
+
+  /// Kurulum sorununu sunucuya bir kez bildirir (sessiz; başarısız olursa önemsenmez)
+  Future<void> _report(String stage, String message) async {
+    final session = _session;
+    if (session == null || session.me == null || !_reported.add(stage)) return;
+    try {
+      await session.api.post('/cihazlar/tani', {
+        'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+        'stage': stage,
+        'message': message.length > 480 ? message.substring(0, 480) : message,
+      });
+    } catch (_) {}
   }
 
   /// Çıkışta: bu cihaza artık bildirim gitmesin
