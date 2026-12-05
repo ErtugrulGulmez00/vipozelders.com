@@ -63,3 +63,7 @@ next-env.d.ts
 google-services.json
 GoogleService-Info.plist
 *firebase-adminsdk*.json
+
+# Apple anahtarları (APNs, App Store Connect): asla depoya girmez
+*.p8
+AuthKey_*
