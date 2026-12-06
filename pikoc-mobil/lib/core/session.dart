@@ -153,6 +153,19 @@ class Session extends ChangeNotifier {
   /// Kapıdan giriş: hesabın o kapıda tarafı yoksa oturum açılmaz, hangi kapıdan girileceği söylenir.
   Future<void> login(String identifier, String password, Door door) async {
     final res = await api.post('/oturum', {'identifier': identifier.trim(), 'password': password, 'deviceName': 'Pi Kampüs uygulaması'});
+    await _signedIn(res, door);
+  }
+
+  /// Uygulamanın web görünümünde kayıt olan kişi: sitenin verdiği tek kullanımlık anahtarla oturum açılır.
+  /// Kapı hesapta yoksa hesabın açık olduğu ilk kapı seçilir.
+  Future<void> loginWithHandoff(String handoff, Door door) async {
+    final res = await api.post('/oturum/devral', {'token': handoff, 'deviceName': 'Pi Kampüs uygulaması'});
+    final user = Me(res.obj('user'));
+    final chosen = user.viewsFor(door).isNotEmpty ? door : Door.values.firstWhere((d) => user.viewsFor(d).isNotEmpty, orElse: () => door);
+    await _signedIn(res, chosen);
+  }
+
+  Future<void> _signedIn(Json res, Door door) async {
     api.token = res.str('token');
     final user = Me(res.obj('user'));
     final views = user.viewsFor(door);

@@ -60,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (_) {}
     if (!mounted) return;
     final title = path.startsWith('/ogretmen-ol') ? 'Öğretmen başvurusu' : 'Kayıt';
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WebPageScreen(title: title, url: '${AppConfig.siteUrl}$path')));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WebPageScreen(title: title, url: '${AppConfig.siteUrl}$path', signup: true)));
   }
 
   void _open(String path) => launchUrl(Uri.parse('${AppConfig.siteUrl}$path'), mode: LaunchMode.externalApplication);

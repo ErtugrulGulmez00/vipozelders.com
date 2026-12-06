@@ -17,10 +17,13 @@ const appUserAgentMarker = 'PiKampusApp/1.0';
 /// Sitenin bir sayfası (uygulamanın içinde). [authPath] verilirse (ör. "/koc/abonelik", "/kurum") önce tek kullanımlık
 /// web oturumu bağlantısı alınır; kullanıcı yeniden giriş yapmaz. Site dışı bağlantılar telefonun tarayıcısında açılır.
 class WebPanel extends StatefulWidget {
-  const WebPanel({super.key, this.url, this.authPath, this.loadUrl}) : assert(url != null || authPath != null || loadUrl != null);
+  const WebPanel({super.key, this.url, this.authPath, this.loadUrl, this.signup = false}) : assert(url != null || authPath != null || loadUrl != null);
 
   final String? url;
   final String? authPath;
+
+  /// Kayıt sayfası: kayıt bitip site panele geçince uygulama oturumu devralır (kullanıcı yeniden giriş yapmaz)
+  final bool signup;
 
   /// Bağlantıyı uygulama kendisi alır (ör. görüşme tahtası için ayrı API ucu)
   final Future<String?> Function()? loadUrl;
@@ -34,6 +37,36 @@ class WebPanelState extends State<WebPanel> {
   String? _error;
   int _progress = 0;
   late final String _siteHost = Uri.parse(AppConfig.siteUrl).host;
+
+  /// Kayıttan sonra panele geçilen adres; uygulamada hangi kapının açılacağını belirler
+  static final _panelPath = RegExp(r'^/(koc|ogretmen-paneli|hesabim|kurum)(/|$)');
+  Door? _handoffDoor;
+  bool _handingOff = false;
+
+  /// Site panele geçti: web oturumu uygulamaya devredilsin (sitedeki tek kullanımlık anahtar sayfasına gidilir)
+  void _checkSignup(String? url) {
+    if (!widget.signup || _handingOff || url == null) return;
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.host != _siteHost) return;
+    final match = _panelPath.firstMatch(uri.path);
+    if (match == null) return;
+    _handingOff = true;
+    _handoffDoor = switch (match.group(1)) { 'koc' => Door.koc, 'kurum' => Door.kurum, _ => Door.ozel };
+    _controller?.loadRequest(Uri.parse('${AppConfig.siteUrl}/api/mobil/v1/web-devral'));
+  }
+
+  Future<void> _finishSignup(String token) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await SessionScope.read(context).loginWithHandoff(token, _handoffDoor ?? Door.koc);
+      navigator.popUntil((route) => route.isFirst);
+    } catch (e) {
+      _handingOff = false;
+      messenger.showSnackBar(SnackBar(content: Text(errorText(e))));
+      navigator.popUntil((route) => route.isFirst);
+    }
+  }
 
   @override
   void initState() {
@@ -86,8 +119,16 @@ class WebPanelState extends State<WebPanel> {
         onProgress: (p) {
           if (mounted) setState(() => _progress = p);
         },
+        onUrlChange: (change) => _checkSignup(change.url),
+        onPageStarted: _checkSignup,
         onNavigationRequest: (request) {
           final uri = Uri.tryParse(request.url);
+          // Kayıt sonrası devir: anahtarlı adres yakalanır, uygulama oturumu açılır
+          if (widget.signup && uri != null && uri.host == _siteHost && uri.path == '/uygulama-giris') {
+            final token = uri.queryParameters['t'];
+            if (token != null && token.isNotEmpty) _finishSignup(token);
+            return NavigationDecision.prevent;
+          }
           // Site içi sayfalar burada; WhatsApp, telefon, e-posta ve başka siteler dışarıda açılır
           final internal = uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && (uri.host == _siteHost || uri.host.endsWith('.$_siteHost'));
           // Kurumun paylaştığı dosya: web görünümü indiremez; uygulama oturum anahtarıyla indirip açar
@@ -164,11 +205,14 @@ class WebPanelState extends State<WebPanel> {
 
 /// Sitenin sayfasını geri tuşlu ayrı bir ekranda açar.
 class WebPageScreen extends StatefulWidget {
-  const WebPageScreen({super.key, required this.title, this.url, this.authPath}) : assert(url != null || authPath != null);
+  const WebPageScreen({super.key, required this.title, this.url, this.authPath, this.signup = false}) : assert(url != null || authPath != null);
 
   final String title;
   final String? url;
   final String? authPath;
+
+  /// Kayıt sayfası (bkz. [WebPanel.signup])
+  final bool signup;
 
   /// Ayarlardaki sayfa anahtarıyla aç (ör. "paketler", "kvkk")
   static void openKey(BuildContext context, String key) {
@@ -212,7 +256,7 @@ class _WebPageScreenState extends State<WebPageScreen> {
           title: Text(widget.title),
           actions: [IconButton(tooltip: 'Yenile', icon: const Icon(Icons.refresh_rounded), onPressed: () => _panel.currentState?.reload())],
         ),
-        body: WebPanel(key: _panel, url: widget.url, authPath: widget.authPath),
+        body: WebPanel(key: _panel, url: widget.url, authPath: widget.authPath, signup: widget.signup),
       ),
     );
   }

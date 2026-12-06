@@ -142,6 +142,8 @@ enum UserTokenType {
   TWO_FACTOR_LOGIN
   // Mobil uygulamanın WebView'da (ödeme, sanal sınıf) web oturumu açması için tek kullanımlık anahtar.
   MOBILE_WEB_LOGIN
+  // Uygulamanın web görünümünde kayıt olan kişiyi uygulamada oturum açık getirmek için tek kullanımlık anahtar (web → uygulama).
+  MOBILE_APP_HANDOFF
 }
 
 model UserToken {

@@ -7,6 +7,7 @@ const TTL_MS: Record<UserTokenType, number> = {
   PASSWORD_RESET: 60 * 60 * 1000,
   TWO_FACTOR_LOGIN: 10 * 60 * 1000,
   MOBILE_WEB_LOGIN: 5 * 60 * 1000,
+  MOBILE_APP_HANDOFF: 2 * 60 * 1000,
 };
 
 // E-postayla giden bağlantılarda yeni bağlantı eskisini iptal etmez (art arda istenen e-postaların hepsi süresince
