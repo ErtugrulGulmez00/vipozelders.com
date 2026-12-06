@@ -22,7 +22,7 @@ export default async function AnnouncementsPage() {
   return (
     <>
       <SectionTabs ctx={ctx} group="iletisim" active="duyurular" />
-      <PageHeader title="Duyurular" description="Tüm kuruma ya da bir sınıfa duyuru; velilere WhatsApp ve site/uygulama bildirimi, isterseniz e-posta" />
+      <PageHeader title="Duyurular" description="Tüm kuruma ya da bir sınıfa duyuru; velilere site/uygulama bildirimi ve e-posta gider." />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-start">
         <Card>
           <CardHeader title="Yeni duyuru" />

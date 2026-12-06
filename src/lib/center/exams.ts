@@ -117,9 +117,9 @@ export const EXAM_PRESETS: Record<ExamKindName, ExamPreset> = {
 };
 
 export const PENALTY_OPTIONS: { value: string; label: string; penalty: number }[] = [
-  { value: "0", label: "Yanlış doğruyu götürmez", penalty: 0 },
-  { value: "3", label: "3 yanlış 1 doğruyu götürür (LGS)", penalty: 1 / 3 },
-  { value: "4", label: "4 yanlış 1 doğruyu götürür (YKS)", penalty: 0.25 },
+  { value: "0", label: "Götürmez", penalty: 0 },
+  { value: "3", label: "3 yanlış 1 doğru (LGS)", penalty: 1 / 3 },
+  { value: "4", label: "4 yanlış 1 doğru (YKS)", penalty: 0.25 },
 ];
 
 export function penaltyLabel(penalty: number): string {

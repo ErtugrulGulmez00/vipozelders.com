@@ -3,7 +3,7 @@ import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button";
 import { Badge } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
-import { CENTER_PACKAGE } from "@/lib/center/editions";
+import { centerPackage } from "@/lib/center/editions";
 import { formatMoney } from "@/lib/money";
 import type { CenterPlanInfo, CenterPlanName } from "@/server/center/plans";
 
@@ -21,13 +21,14 @@ export const TIER_STUDENT_OPTION: Record<CenterPlanName, string> = {
 const applyHref = (plan: CenterPlanName) => `?${new URLSearchParams({ ogrenci: TIER_STUDENT_OPTION[plan] }).toString()}#basvuru`;
 
 /** Paketin özellikleri; fromPrice verilirse "aylık ₺… ’den başlayan". */
-export function PackageCard({ current, cta, fromPrice }: { current?: boolean; cta?: string; fromPrice?: number }) {
+export function PackageCard({ current, cta, fromPrice, kind }: { current?: boolean; cta?: string; fromPrice?: number; kind?: string }) {
+  const pkg = centerPackage(kind);
   return (
     <div className="rounded-2xl border border-brand-500 bg-white p-6 ring-2 ring-brand-200">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-lg font-bold text-slate-900">{CENTER_PACKAGE.name} paketi</p>
-          <p className="mt-0.5 text-sm text-slate-500">{CENTER_PACKAGE.tagline}</p>
+          <p className="text-lg font-bold text-slate-900">{pkg.name} paketi</p>
+          <p className="mt-0.5 text-sm text-slate-500">{pkg.tagline}</p>
         </div>
         {current ? <Badge tone="brand">Mevcut paketiniz</Badge> : null}
         {fromPrice ? (
@@ -37,7 +38,7 @@ export function PackageCard({ current, cta, fromPrice }: { current?: boolean; ct
         ) : null}
       </div>
       <ul className="mt-4 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
-        {CENTER_PACKAGE.features.map((f) => (
+        {pkg.features.map((f) => (
           <li key={f} className="flex gap-2">
             <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden /> {f}
           </li>

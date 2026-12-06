@@ -54,7 +54,7 @@ export default async function CenterDashboard({ searchParams }: PageProps<"/kuru
       orderBy: { session: { startMinute: "asc" } },
       take: 12,
     }),
-    // Etütte gelmeyenler (Etüt Merkezi paketinde sınıf yoklaması yok, devamsızlık etütten gelir)
+    // Etütte gelmeyenler (sınıf yoklaması olmayan kurumda devamsızlık yalnızca etütten gelir)
     (ctx.can("etud.manage") && on("etutler"))
       ? db.centerEtudStudent.findMany({
           where: { attendance: "ABSENT", etud: { centerId, date: dateStringToDbDate(today), status: { not: "CANCELLED" }, ...(teacherOnly ? { teacherId: ctx.member.id } : {}) } },
@@ -123,7 +123,7 @@ export default async function CenterDashboard({ searchParams }: PageProps<"/kuru
           <StatCard label="Bugünkü etütler" value={etudsToday.length} icon={<ClipboardCheck className="size-5" />} />
         )}
         {coach ? null : (
-          <StatCard label="Bugün gelmeyen" value={absentToday + etudAbsent.length} hint={`${etudsToday.length} etüt planlı`} icon={<CalendarClock className="size-5" />} />
+          <StatCard label="Bugün gelmeyen" value={absentToday + etudAbsent.length} hint={classes ? `${lessons.length} ders, ${etudsToday.length} etüt` : `${etudsToday.length} etüt planlı`} icon={<CalendarClock className="size-5" />} />
         )}
         {finance ? (
           <StatCard label="Bu ay tahsilat" value={formatMoney(finance.collectedThisMonth)} hint={finance.overdue ? `Geciken: ${formatMoney(finance.overdue)}` : "Geciken ödeme yok"} icon={<Wallet className="size-5" />} />
@@ -306,7 +306,7 @@ export default async function CenterDashboard({ searchParams }: PageProps<"/kuru
             <CardHeader title="Geciken ödemeler" description={finance.overdue ? `Toplam ${formatMoney(finance.overdue)}` : undefined} action={<Link href="/kurum/muhasebe/gecikenler" className="text-sm font-semibold text-brand-700 hover:underline">Tümü</Link>} />
             {overdue.length === 0 ? (
               <CardBody>
-                <p className="text-sm text-slate-500">Vadesi geçmiş ödeme yok. 🎉</p>
+                <p className="text-sm text-slate-500">Vadesi geçmiş ödeme yok.</p>
               </CardBody>
             ) : (
               <ul className="divide-y divide-slate-100">

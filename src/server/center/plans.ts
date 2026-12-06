@@ -1,4 +1,4 @@
-import { CENTER_PACKAGE } from "@/lib/center/editions";
+import { centerPackage } from "@/lib/center/editions";
 import type { SiteSettings } from "../settings";
 
 // Kurum paneli aboneliği: tek paket (Etüt Merkezi), fiyatı öğrenci kapasitesi kademesi belirler. Fiyat ve sınırlar
@@ -53,7 +53,7 @@ export function planStudentLimit(plan: CenterPlanName, settings: SiteSettings, c
 }
 
 /** Paket ve kademe birlikte: "Etüt Merkezi · 100 öğrenciye kadar" */
-export function subscriptionLabel(settings: SiteSettings, plan: CenterPlanName): string {
+export function subscriptionLabel(settings: SiteSettings, plan: CenterPlanName, kind?: string): string {
   const tier = centerPlans(settings).find((p) => p.plan === plan);
-  return `${CENTER_PACKAGE.name} · ${tier?.name ?? plan}`;
+  return `${centerPackage(kind).name} · ${tier?.name ?? plan}`;
 }

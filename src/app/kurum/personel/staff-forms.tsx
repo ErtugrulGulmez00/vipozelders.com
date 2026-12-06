@@ -8,16 +8,21 @@ import { ActionForm, FieldError, SubmitButton } from "@/components/forms/action-
 import { Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { CENTER_ROLE_HINT, CENTER_ROLE_LABEL, type CenterRoleName } from "@/lib/center/permissions";
 
+// Seçenekte yalnızca rol adı; ne görebildiği altında yazar (uzun metin kutuda kesiliyordu)
 function RoleSelect({ defaultValue, allowOwner }: { defaultValue: CenterRoleName; allowOwner: boolean }) {
   const roles = (Object.keys(CENTER_ROLE_LABEL) as CenterRoleName[]).filter((r) => allowOwner || r !== "OWNER");
+  const [role, setRole] = useState<CenterRoleName>(defaultValue);
   return (
-    <Select name="role" defaultValue={defaultValue}>
-      {roles.map((r) => (
-        <option key={r} value={r}>
-          {CENTER_ROLE_LABEL[r]} — {CENTER_ROLE_HINT[r]}
-        </option>
-      ))}
-    </Select>
+    <>
+      <Select name="role" value={role} onChange={(e) => setRole(e.target.value as CenterRoleName)}>
+        {roles.map((r) => (
+          <option key={r} value={r}>
+            {CENTER_ROLE_LABEL[r]}
+          </option>
+        ))}
+      </Select>
+      <p className="mt-1 text-xs text-slate-500">{CENTER_ROLE_HINT[role]}</p>
+    </>
   );
 }
 

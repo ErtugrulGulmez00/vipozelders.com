@@ -156,7 +156,7 @@ export async function PlacementRobot({ exam, centerId, sp, basePath, listLocked 
                     ))}
                   </Select>
                 </Field>
-                <Field label={exam === "LGS" ? "LGS puanı (500 üzerinden)" : "Puan"}>
+                <Field label={exam === "LGS" ? "LGS puanı (/500)" : "Puan"}>
                   <Input name="puan" inputMode="decimal" placeholder={exam === "LGS" ? "Örn: 452,5" : "Örn: 412,35"} defaultValue={input.score ?? ""} />
                 </Field>
                 {exam === "LGS" ? (

@@ -123,9 +123,10 @@ test("kurum sahibi: ön kayıt, personel, ayarlar, duyuru (e-posta) ve gider iş
   await page.getByRole("button", { name: "Ayarları kaydet" }).click();
   await expect(page.getByText("Kurum ayarları kaydedildi.")).toBeVisible();
 
-  // Duyuru: bildirim kanalı e-posta → velilere e-posta, WhatsApp kutusu "Çok yakında"
+  // Duyuru: bildirim kanalı e-posta → velilere e-posta, WhatsApp seçeneği hiç görünmez
   await page.goto("/kurum/duyurular");
-  await expect(page.getByText("Çok yakında · Onay aşamasında").first()).toBeVisible();
+  await expect(page.getByLabel("E-posta ile gönder")).toBeVisible();
+  await expect(page.getByText("WhatsApp ile gönder")).toHaveCount(0);
   await page.getByLabel("Başlık").fill(announcementTitle);
   await page.getByLabel("Duyuru", { exact: true }).fill("E2e duyuru metni: veli toplantısı cumartesi.");
   await page.getByRole("button", { name: "Duyuruyu yayınla" }).click();

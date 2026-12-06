@@ -99,7 +99,17 @@ export default async function HomeworkListPage({ searchParams }: PageProps<"/kur
                 students={students.map((s) => ({ id: s.id, name: `${s.firstName} ${s.lastName}`, groups: s.groups.map((g) => g.group.name).join(", ") }))}
               />
             ) : (
-              <p className="text-sm text-slate-500">Önce öğrenci ve sınıf ekleyin.</p>
+              <p className="text-sm text-slate-500">
+                Önce{" "}
+                <Link href="/kurum/ogrenciler/yeni" className="font-semibold text-brand-700 hover:underline">
+                  öğrenci
+                </Link>{" "}
+                ve{" "}
+                <Link href="/kurum/siniflar" className="font-semibold text-brand-700 hover:underline">
+                  sınıf
+                </Link>{" "}
+                ekleyin.
+              </p>
             )}
           </CardBody>
         </Card>

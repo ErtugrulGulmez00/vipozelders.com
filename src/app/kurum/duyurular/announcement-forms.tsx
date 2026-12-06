@@ -31,10 +31,12 @@ export function AnnouncementForm({ groups }: { groups: { id: string; name: strin
         <p className="text-slate-600">Veli portalına bağlı velilere her zaman site/uygulama bildirimi gider.</p>
         <WhatsAppCheckbox name="sendWhatsapp" defaultChecked label="WhatsApp ile gönder" />
         <Checkbox name="sendEmail" defaultChecked={!whatsapp} label={whatsapp ? "E-posta da gönder" : "E-posta ile gönder"} />
-        <p className="text-xs text-slate-500">
+        {whatsapp ? (
+          <p className="text-xs text-slate-500">
           WhatsApp yalnızca bilgilendirme içindir (toplantı, tatil, program değişikliği…). Kampanya, indirim ya da reklam göndermeyin: WhatsApp bu tür mesajları
           şikâyet üzerine engelleyebilir. Her veli için aylık WhatsApp hakkınızdan bir mesaj düşer.
-        </p>
+          </p>
+        ) : null}
       </div>
       <SubmitButton confirmMessage="Duyuru gönderilsin mi?">Duyuruyu yayınla</SubmitButton>
     </ActionForm>

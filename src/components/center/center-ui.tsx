@@ -128,7 +128,7 @@ export function DateNav({ date, today, hrefFor }: { date: string; today: string;
 /** Sekmeler (?sekme=...) */
 export function Tabs({ tabs, active }: { tabs: { key: string; label: ReactNode; href: string }[]; active: string }) {
   return (
-    <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-slate-200" aria-label="Sekmeler">
+    <nav className="mb-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-200 [scrollbar-width:none]" aria-label="Sekmeler">
       {tabs.map((tab) => (
         <Link
           key={tab.key}

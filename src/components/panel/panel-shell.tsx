@@ -99,7 +99,7 @@ export function PanelShell({
         <div className="px-4">
           <MobileNav items={nav} />
         </div>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:py-8">
           {banner}
           {children}
         </main>

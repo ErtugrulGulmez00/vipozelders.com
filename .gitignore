@@ -67,3 +67,6 @@ GoogleService-Info.plist
 # Apple anahtarları (APNs, App Store Connect): asla depoya girmez
 *.p8
 AuthKey_*
+
+# Kullanıcının panel ekran görüntüleri (özel)
+görünümlersitedershane/

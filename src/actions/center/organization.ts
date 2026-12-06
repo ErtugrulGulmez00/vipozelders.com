@@ -2,7 +2,10 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { success, type ActionState } from "@/lib/action-state";
+import { failure, success, type ActionState } from "@/lib/action-state";
+import { verifyPassword } from "@/server/auth/password";
+import { isLoginBlocked, recordLoginAttempt } from "@/server/auth/rate-limit";
+import { requestMeta } from "@/server/auth/session";
 import type { CenterRoleName } from "@/lib/center/permissions";
 import { centerAction, centerAudit, resolveCenter, selectCenterCookie } from "@/server/center/context";
 import { CenterError } from "@/server/center/errors";
@@ -51,6 +54,34 @@ export async function updateStaffAction(_: ActionState, formData: FormData): Pro
     await centerAudit(auth.ctx, "staff.update", "CenterMember", str(formData, "memberId"));
     refresh();
     return success("Personel bilgileri güncellendi.");
+  });
+}
+
+/** Kurum hesabı (kurum girişiyle açılan) kendi e-posta ve telefonunu günceller; e-posta değişikliği mevcut şifreyle onaylanır. */
+export async function updateOwnContactAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  const auth = await centerAction(null, { write: false });
+  if (!auth.ok) return auth.state;
+  const { user } = auth.ctx;
+  if (user.role !== "CENTER") return failure("Bu hesabın iletişim bilgileri sitedeki hesap ayarlarından değiştirilir.");
+  return guard(async () => {
+    const newEmail = email(formData, "email");
+    const newPhone = phone(formData, "phone");
+    const record = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { email: true, passwordHash: true } });
+    const emailChanged = newEmail !== record.email;
+    if (emailChanged) {
+      const { ipAddress } = await requestMeta();
+      if (await isLoginBlocked(`chgpw:${user.id}`, ipAddress)) return failure("Çok fazla hatalı deneme yapıldı. Lütfen 15 dakika sonra tekrar deneyin.");
+      const ok = await verifyPassword(String(formData.get("current") ?? ""), record.passwordHash);
+      await recordLoginAttempt(`chgpw:${user.id}`, ipAddress, ok);
+      if (!ok) return failure("E-postayı değiştirmek için mevcut şifrenizi doğru girin.", { current: "Mevcut şifre hatalı." });
+      if (newEmail && (await db.user.findFirst({ where: { email: newEmail, id: { not: user.id } }, select: { id: true } }))) {
+        return failure("Bu e-posta başka bir hesapta kayıtlı.", { email: "Bu e-posta kullanılıyor." });
+      }
+    }
+    await db.user.update({ where: { id: user.id }, data: { phone: newPhone, ...(emailChanged ? { email: newEmail, emailVerifiedAt: null } : {}) } });
+    await centerAudit(auth.ctx, "account.contact_update", "User", user.id, { emailChanged });
+    refresh();
+    return success("İletişim bilgileriniz güncellendi.");
   });
 }
 

@@ -6,7 +6,7 @@ export type SectionTab = { href: string; label: string; badge?: number };
 /** Menüde tek başlık altında toplanan sayfaların üstündeki sekmeler (sunucu bileşeni; seçili sekme sayfadan gelir). */
 export function SectionTabs({ tabs, active }: { tabs: SectionTab[]; active: string }) {
   return (
-    <nav aria-label="Bölüm sekmeleri" className="-mx-1 mb-5 flex gap-1 overflow-x-auto border-b border-slate-200 px-1">
+    <nav aria-label="Bölüm sekmeleri" className="-mx-1 mb-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-200 px-1 [scrollbar-width:none]">
       {tabs.map((tab) => (
         <Link
           key={tab.href}

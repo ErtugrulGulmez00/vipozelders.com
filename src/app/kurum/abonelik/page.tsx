@@ -88,7 +88,7 @@ export default async function SubscriptionPage() {
           <CardBody className="space-y-4">
             <DescriptionList
               items={[
-                { label: "Paket", value: ctx.coach ? `Pi Koç · ${coachPlanLabel(ctx.coach)}` : subscriptionLabel(settings, ctx.center.plan) },
+                { label: "Paket", value: ctx.coach ? `Pi Koç · ${coachPlanLabel(ctx.coach)}` : subscriptionLabel(settings, ctx.center.plan, ctx.center.kind) },
                 {
                   label: ctx.center.status === "TRIAL" ? (coach ? "Deneme bitişi (sonra ücretsiz pakete geçer, kayıtlar silinmez)" : "Deneme bitişi") : "Geçerlilik",
                   value: ctx.access.endsAt ? `${formatDate(ctx.access.endsAt)}${ctx.access.daysLeft !== null && ctx.access.daysLeft > 0 ? ` (${ctx.access.daysLeft} gün)` : ""}` : "Süresiz",
@@ -214,7 +214,7 @@ export default async function SubscriptionPage() {
       ) : (
         <>
           <h2 className="mb-3 mt-8 text-lg font-bold text-slate-900">Paketiniz</h2>
-          <PackageCard current />
+          <PackageCard current kind={ctx.center.kind} />
           <h2 className="mb-1 mt-8 text-lg font-bold text-slate-900">Öğrenci sayısına göre fiyat</h2>
           <p className="mb-4 text-sm text-slate-500">Kademe değiştirmek için bizimle iletişime geçin; ödemeniz kaydedilince yeni paketiniz hemen açılır.</p>
           <TierCards plans={plans} current={ctx.center.plan} whatsapp={whatsapp} />
