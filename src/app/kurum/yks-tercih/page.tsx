@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { SectionTabs } from "@/components/center/section-tabs";
 import { PlacementRobot } from "@/components/placement/robot";
 import { requireCenter, requireCenterModule } from "@/server/center/context";
 
@@ -9,5 +10,10 @@ export default async function KurumYKSRobotPage({ searchParams }: PageProps<"/ku
   await connection();
   await requireCenterModule("yks-tercih");
   const ctx = await requireCenter("students.view");
-  return <PlacementRobot exam="YKS" centerId={ctx.center.id} sp={await searchParams} basePath="/kurum/yks-tercih" />;
+  return (
+    <>
+      <SectionTabs ctx={ctx} group="tercih" active="yks" />
+      <PlacementRobot exam="YKS" centerId={ctx.center.id} sp={await searchParams} basePath="/kurum/yks-tercih" />
+    </>
+  );
 }

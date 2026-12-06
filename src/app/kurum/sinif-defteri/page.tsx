@@ -2,6 +2,7 @@ import { DateInput } from "@/components/ui/date-input";
 import { BookText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SectionTabs } from "@/components/center/section-tabs";
 import { shortDate } from "@/components/center/center-ui";
 import { buttonClasses } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/form";
@@ -43,6 +44,7 @@ export default async function ClassLogPage({ searchParams }: PageProps<"/kurum/s
   const missing = sessions.filter((s) => !s.topic).length;
   return (
     <>
+      <SectionTabs ctx={ctx} group="yoklama" active="sinif-defteri" />
       <PageHeader title="Sınıf defteri" description="Her derste işlenen konu yoklamayla birlikte girilir. Hangi sınıfın hangi konuda kaldığını buradan izleyin." />
       <form className="mb-6 flex flex-wrap items-end gap-2" method="get">
         <Field label="Sınıf">

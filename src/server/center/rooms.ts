@@ -4,7 +4,7 @@ import type { CenterContext } from "./context";
 import { CenterError } from "./errors";
 
 // Derslik yönetimi: derslik listesi, haftalık doluluk, çakışma ve kapasite uyarıları.
-// Program ve sınıflardaki "derslik" alanı serbest metindir; derslik kaydıyla adından eşleşir.
+// Program ve sınıflardaki "derslik" alanı derslik adını tutar (kayıtlı derslik varsa listeden seçilir); kayıtla adından eşleşir.
 
 export type RoomInput = { name: string; capacity: number | null; note: string | null };
 
@@ -17,6 +17,12 @@ export async function saveRoom(ctx: CenterContext, roomId: string | null, input:
     return db.centerRoom.update({ where: { id: roomId }, data: { name, capacity: input.capacity, note: input.note } });
   }
   return db.centerRoom.create({ data: { centerId: ctx.center.id, name, capacity: input.capacity, note: input.note } });
+}
+
+/** Formlardaki derslik seçimi için kayıtlı derslik adları */
+export async function centerRoomNames(centerId: string): Promise<string[]> {
+  const rooms = await db.centerRoom.findMany({ where: { centerId, isActive: true }, orderBy: { name: "asc" }, select: { name: true } });
+  return rooms.map((r) => r.name);
 }
 
 export async function deleteRoom(ctx: CenterContext, roomId: string) {

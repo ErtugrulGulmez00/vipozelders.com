@@ -11,7 +11,6 @@ import {
   ClipboardCheck,
   ChartColumn,
   CreditCard,
-  DoorOpen,
   LayoutDashboard,
   Megaphone,
   NotebookPen,
@@ -19,7 +18,6 @@ import {
   Repeat,
   School,
   Settings,
-  University,
   UserPlus,
   UserRound,
   Users,
@@ -57,6 +55,8 @@ export default async function CenterLayout({ children }: { children: React.React
   ]);
   const on = (key: CenterModuleKey) => !ctx.center.disabledModules.includes(key);
   const coachingHref = ctx.can("coaching.manage") && on("kocluk") ? "/kurum/kocluk" : ctx.can("resources.manage") && on("kaynaklar") ? "/kurum/kaynaklar" : null;
+  const robotHref = on("lgs-tercih") ? "/kurum/lgs-tercih" : on("yks-tercih") ? "/kurum/yks-tercih" : null;
+  const lessonGroup = ctx.center.kind === "DERSHANE" ? "Ders ve yoklama" : "Etüt ve salon";
   // Yakın bölümler tek maddede (sayfada sekme olarak) durur; başlıklar menüyü işe göre ayırır.
   // iOS uygulamasında abonelik satışı gösterilmez (App Store 3.1.1)
   const iosApp = await isIosAppRequest();
@@ -67,16 +67,16 @@ export default async function CenterLayout({ children }: { children: React.React
     { group: "Öğrenci takibi", href: "/kurum/denemeler", label: "Denemeler", icon: <BookOpenCheck />, permission: "exams.manage" },
     { group: "Öğrenci takibi", href: "/kurum/odevler", label: "Ödevler", icon: <NotebookPen />, permission: "homework.manage" },
     { group: "Öğrenci takibi", href: "/kurum/sorular", label: "Öğrenci soruları", icon: <Camera />, permission: "questions.answer", badge: openQuestions || undefined },
-    { group: "Rehberlik", href: "/kurum/lgs-tercih", label: "LGS tercih robotu", icon: <School />, permission: "students.view" },
-    { group: "Rehberlik", href: "/kurum/yks-tercih", label: "YKS tercih robotu", icon: <University />, permission: "students.view" },
-    { group: "Etüt ve salon", href: "/kurum/etutler", label: "Etüt planı", icon: <CalendarClock />, permission: "etud.manage" },
-    { group: "Etüt ve salon", href: "/kurum/calisma-salonu", label: "Çalışma salonu", icon: <Library />, permission: "attendance.take" },
-    // Dershane bölümleri: yalnızca türü Dershane olan kurumda
-    { group: "Dershane", href: "/kurum/program", label: "Ders programı", icon: <CalendarRange />, permission: "students.view" },
-    { group: "Dershane", href: "/kurum/yoklama", label: "Sınıf yoklaması", icon: <ClipboardCheck />, permission: "attendance.take" },
-    { group: "Dershane", href: "/kurum/sinif-defteri", label: "Sınıf defteri", icon: <BookText />, permission: "students.view" },
-    { group: "Dershane", href: "/kurum/derslikler", label: "Derslikler", icon: <DoorOpen />, permission: "students.view" },
-    { group: "Dershane", href: "/kurum/raporlar", label: "Raporlar", icon: <ChartColumn />, permission: "reports.view" },
+    // LGS ve YKS robotu tek maddede, sayfada sekme
+    ...(robotHref ? [{ group: "Rehberlik", href: robotHref, label: "Tercih robotu", icon: <School />, permission: "students.view" as const, also: ["/kurum/lgs-tercih", "/kurum/yks-tercih"] }] : []),
+    // Dershane bölümleri (program, yoklama, raporlar) yalnızca türü Dershane olan kurumda; derslikler programın, defter yoklamanın sekmesi
+    { group: lessonGroup, href: "/kurum/program", label: "Ders programı", icon: <CalendarRange />, permission: "students.view", also: ["/kurum/derslikler"] },
+    ctx.can("attendance.take")
+      ? { group: lessonGroup, href: "/kurum/yoklama", label: "Yoklama", icon: <ClipboardCheck />, also: ["/kurum/sinif-defteri"] }
+      : { group: lessonGroup, href: "/kurum/sinif-defteri", label: "Sınıf defteri", icon: <BookText />, permission: "students.view" },
+    { group: lessonGroup, href: "/kurum/etutler", label: "Etüt planı", icon: <CalendarClock />, permission: "etud.manage" },
+    { group: lessonGroup, href: "/kurum/calisma-salonu", label: "Çalışma salonu", icon: <Library />, permission: "attendance.take" },
+    { group: lessonGroup, href: "/kurum/raporlar", label: "Raporlar", icon: <ChartColumn />, permission: "reports.view" },
     { group: "Veli ve iletişim", href: "/kurum/duyurular", label: "Duyuru ve mesajlar", icon: <Megaphone />, permission: "messages.send", also: ["/kurum/mesajlar"] },
     { group: "Veli ve iletişim", href: "/kurum/on-kayit", label: "Ön kayıtlar", icon: <UserPlus />, permission: "leads.manage", badge: newLeads || undefined },
     { group: "Kurum", href: "/kurum/muhasebe", label: "Muhasebe", icon: <Wallet />, permission: "finance.view" },
@@ -85,7 +85,8 @@ export default async function CenterLayout({ children }: { children: React.React
     { group: "Kurum", href: "/kurum/abonelik", label: "Abonelik", icon: <CreditCard />, permission: "subscription.view", visible: !iosApp },
   ];
   if (ctx.memberships.length > 1) items.push({ group: "Kurum", href: "/kurum/kurum-sec", label: "Kurum değiştir", icon: <Repeat /> });
-  items.push({ group: "Kurum", href: "/kurum/hesap", label: "Hesabım", icon: <UserRound /> });
+  // Masaüstünde sol alttaki kullanıcı kartı hesaba gider; madde yalnızca telefon menüsünde
+  items.push({ group: "Kurum", href: "/kurum/hesap", label: "Hesabım", icon: <UserRound />, mobileOnly: true });
   const nav: PanelNavItem[] = items
     .filter((item) => item.visible !== false)
     .filter((item) => !item.permission || ctx.can(item.permission))

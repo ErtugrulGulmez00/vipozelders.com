@@ -2,6 +2,7 @@ import { BookOpenCheck, CalendarClock, ClipboardCheck, PlusCircle, Users, Wallet
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CenterFlash, shortDate } from "@/components/center/center-ui";
+import { SetupChecklist } from "@/components/center/setup-checklist";
 import { LinkButton } from "@/components/ui/button";
 import { moduleEnabled, type CenterModuleKey } from "@/lib/center/modules";
 import { Badge, Card, CardBody, CardHeader, EmptyState, PageHeader, StatCard } from "@/components/ui/primitives";
@@ -109,6 +110,7 @@ export default async function CenterDashboard({ searchParams }: PageProps<"/kuru
         }
       />
       <CenterFlash code={durum} />
+      <SetupChecklist ctx={ctx} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Aktif öğrenci" value={activeStudents} hint={ctx.can("subscription.view") ? `Plan sınırı ${ctx.center.studentLimit}` : undefined} icon={<Users className="size-5" />} />

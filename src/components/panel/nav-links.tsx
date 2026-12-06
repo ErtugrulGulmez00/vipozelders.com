@@ -10,7 +10,7 @@ import { needsFullLoad } from "@/lib/sides";
 /** also: bu başlık altında toplanan diğer sayfalar (sekmeli bölümler); oradayken de başlık seçili görünür. */
 /** group: menüde bu maddenin üstünde gösterilen küçük başlık (aynı başlıktaki ardışık maddeler bir arada durur). */
 /** locked: ücretli pakette açılan bölüm (kilit simgesi); accent: öne çıkan madde (ör. Paketler); tag: sağdaki kısa etiket. */
-export type PanelNavItem = { href: string; label: string; icon: ReactNode; badge?: number; exact?: boolean; also?: string[]; group?: string; locked?: boolean; accent?: boolean; tag?: string };
+export type PanelNavItem = { href: string; label: string; icon: ReactNode; badge?: number; exact?: boolean; also?: string[]; group?: string; locked?: boolean; accent?: boolean; tag?: string; mobileOnly?: boolean };
 
 function isActive(pathname: string, item: PanelNavItem) {
   const match = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -18,8 +18,9 @@ function isActive(pathname: string, item: PanelNavItem) {
   return match(item.href) || Boolean(item.also?.some(match));
 }
 
-export function SideNav({ items }: { items: PanelNavItem[] }) {
+export function SideNav({ items: all }: { items: PanelNavItem[] }) {
   const pathname = usePathname();
+  const items = all.filter((item) => !item.mobileOnly);
   return (
     <nav className="space-y-0.5" aria-label="Panel menüsü">
       {items.map((item, index) => (

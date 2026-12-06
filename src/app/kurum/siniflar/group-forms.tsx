@@ -11,9 +11,34 @@ import { normalizeSearch } from "@/lib/text";
 
 type Teacher = { id: string; name: string };
 
+/** Derslik: kayıtlı derslik varsa listeden seçilir (adı yazım farkıyla eşleşmesin diye); yoksa serbest yazılır. */
+function RoomField({ rooms, defaultValue }: { rooms: string[]; defaultValue?: string | null }) {
+  const current = defaultValue ?? "";
+  if (rooms.length === 0) {
+    return (
+      <Field label="Derslik" hint="Derslikler sekmesinden derslik ekleyince buradan seçersiniz.">
+        <Input name="room" defaultValue={current} placeholder="Örn: 101" />
+      </Field>
+    );
+  }
+  return (
+    <Field label="Derslik">
+      <Select name="room" defaultValue={current}>
+        <option value="">Seçin</option>
+        {current && !rooms.includes(current) ? <option value={current}>{current} (listede yok)</option> : null}
+        {rooms.map((r) => (
+          <option key={r} value={r}>
+            {r}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  );
+}
+
 export type GroupValues = { id?: string; name?: string; gradeName?: string | null; targetExam?: string | null; teacherId?: string | null; room?: string | null; capacity?: number | null };
 
-export function GroupForm({ teachers, values = {} }: { teachers: Teacher[]; values?: GroupValues }) {
+export function GroupForm({ teachers, rooms = [], values = {} }: { teachers: Teacher[]; rooms?: string[]; values?: GroupValues }) {
   return (
     <ActionForm action={saveGroupAction} resetOnSuccess={!values.id} className="space-y-3">
       {values.id ? <input type="hidden" name="groupId" value={values.id} /> : null}
@@ -48,9 +73,7 @@ export function GroupForm({ teachers, values = {} }: { teachers: Teacher[]; valu
             ))}
           </Select>
         </Field>
-        <Field label="Derslik">
-          <Input name="room" defaultValue={values.room ?? ""} placeholder="Örn: 2. kat A dersliği" />
-        </Field>
+        <RoomField rooms={rooms} defaultValue={values.room} />
         <Field label="Kontenjan">
           <Input name="capacity" type="number" min={0} max={500} defaultValue={values.capacity ?? ""} />
         </Field>
@@ -122,11 +145,26 @@ export function GroupStudentsForm({ groupId, students, selected }: { groupId: st
   );
 }
 
-export function SlotForm({ groupId, teachers, defaultRoom }: { groupId: string; teachers: Teacher[]; defaultRoom?: string | null }) {
+/** groupId verilmezse (ders programı sayfası) sınıf listeden seçilir. */
+export function SlotForm({ groupId, groups = [], teachers, rooms = [], defaultRoom }: { groupId?: string; groups?: { id: string; name: string }[]; teachers: Teacher[]; rooms?: string[]; defaultRoom?: string | null }) {
   return (
     <ActionForm action={saveSlotAction} className="space-y-3">
-      <input type="hidden" name="groupId" value={groupId} />
+      {groupId ? <input type="hidden" name="groupId" value={groupId} /> : null}
       <div className="grid gap-3 sm:grid-cols-3">
+        {groupId ? null : (
+          <Field label="Sınıf">
+            <Select name="groupId" required defaultValue="">
+              <option value="" disabled>
+                Seçin
+              </option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         <Field label="Gün">
           <Select name="weekday" defaultValue="1">
             {WEEKDAY_NAMES.map((d, i) => (
@@ -156,9 +194,7 @@ export function SlotForm({ groupId, teachers, defaultRoom }: { groupId: string; 
             ))}
           </Select>
         </Field>
-        <Field label="Derslik">
-          <Input name="room" defaultValue={defaultRoom ?? ""} />
-        </Field>
+        <RoomField rooms={rooms} defaultValue={defaultRoom} />
       </div>
       <SubmitButton size="sm">Programa ekle</SubmitButton>
     </ActionForm>

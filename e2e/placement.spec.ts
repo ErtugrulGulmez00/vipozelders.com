@@ -51,9 +51,12 @@ test("kurum: YKS tercih robotu öğrenciye liste hazırlar; asistan öneri yazar
   await sql(`DELETE FROM "CenterPlacementList" WHERE "studentId" = $1 AND exam = 'YKS'`, [student.id]);
   await gateLogin(page, "kurum@demo.vipozelders.local", "Kurum12345");
 
-  await page.getByRole("navigation").first().getByRole("link", { name: "YKS tercih robotu" }).click();
+  await page.getByRole("navigation").first().getByRole("link", { name: "Tercih robotu" }).click();
+  await page.getByRole("navigation", { name: "Sekmeler" }).getByRole("link", { name: "YKS", exact: true }).click();
   await expect(page).toHaveURL(/\/kurum\/yks-tercih$/);
   await expect(page.getByText("Puan ya da başarı sırası girin")).toBeVisible();
+  // Sekmeyle gelince önceki (LGS) sayfa gizli olarak DOM'da kalır; aynı etiketli alanlar çakışmasın diye sayfa yenilenir
+  await page.reload();
 
   // Başarı sırası 60.000: Tıp (2.000. sıra) elenir; bilgisayar (40.000) hayal tercihi, matematik ve uzak program güvenli
   await page.getByLabel("Öğrenci (listeye eklemek için)").selectOption(student.id);

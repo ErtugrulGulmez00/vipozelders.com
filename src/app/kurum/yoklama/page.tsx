@@ -1,6 +1,7 @@
 import { BarChart3, ClipboardCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
+import { SectionTabs } from "@/components/center/section-tabs";
 import { DateNav } from "@/components/center/center-ui";
 import { buttonClasses, LinkButton } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/form";
@@ -27,6 +28,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/kurum
   const href = (d: string) => `/kurum/yoklama?tarih=${d}${groupId ? `&grup=${groupId}` : ""}${mine ? "&benim=1" : ""}`;
   return (
     <>
+      <SectionTabs ctx={ctx} group="yoklama" active="yoklama" />
       <PageHeader
         title="Yoklama"
         description="Programdaki her ders için tek dokunuşla yoklama; gelmeyenlerin velisine otomatik bildirim."

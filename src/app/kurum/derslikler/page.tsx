@@ -1,5 +1,6 @@
 import { DoorOpen } from "lucide-react";
 import type { Metadata } from "next";
+import { SectionTabs } from "@/components/center/section-tabs";
 import { Alert, Badge, Card, CardBody, CardHeader, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { WEEKDAY_NAMES, minutesToTime } from "@/lib/dates";
 import { requireCenter } from "@/server/center/context";
@@ -16,7 +17,8 @@ export default async function RoomsPage() {
   const canManage = ctx.can("groups.manage");
   return (
     <>
-      <PageHeader title="Derslikler" description="Dersliklerin haftalık doluluğu, çakışan dersler ve kapasite uyarıları. Derslik, sınıfın ya da ders saatinin “derslik” alanına yazılan adla eşleşir." />
+      <SectionTabs ctx={ctx} group="program" active="derslikler" />
+      <PageHeader title="Derslikler" description="Dersliklerin haftalık doluluğu, çakışan dersler ve kapasite uyarıları. Ders saatine derslik buradaki listeden seçilir." />
       {conflicts.length ? (
         <Alert tone="warning" className="mb-6" title={`${conflicts.length} derslik çakışması`}>
           <ul className="mt-1 space-y-0.5">

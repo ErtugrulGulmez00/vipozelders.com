@@ -7,6 +7,7 @@ import { Badge, Card, CardBody, CardHeader, EmptyState, PageHeader } from "@/com
 import { WEEKDAY_SHORT, minutesToTime } from "@/lib/dates";
 import { requireCenter } from "@/server/center/context";
 import { centerTeachers } from "@/server/center/groups";
+import { centerRoomNames } from "@/server/center/rooms";
 import { db } from "@/server/db";
 import { GroupForm } from "./group-forms";
 
@@ -16,7 +17,7 @@ export default async function GroupsPage({ searchParams }: PageProps<"/kurum/sin
   const ctx = await requireCenter("students.view");
   const sp = await searchParams;
   const showArchived = sp.arsiv === "1";
-  const [groups, teachers] = await Promise.all([
+  const [groups, teachers, rooms] = await Promise.all([
     db.centerGroup.findMany({
       where: { centerId: ctx.center.id, isActive: !showArchived },
       include: {
@@ -27,6 +28,7 @@ export default async function GroupsPage({ searchParams }: PageProps<"/kurum/sin
       orderBy: { name: "asc" },
     }),
     centerTeachers(ctx.center.id),
+    ctx.center.kind === "DERSHANE" ? centerRoomNames(ctx.center.id) : Promise.resolve([]),
   ]);
   const canManage = ctx.can("groups.manage");
   return (
@@ -74,7 +76,7 @@ export default async function GroupsPage({ searchParams }: PageProps<"/kurum/sin
           <Card>
             <CardHeader title="Yeni sınıf" />
             <CardBody>
-              <GroupForm teachers={teachers} />
+              <GroupForm teachers={teachers} rooms={rooms} />
             </CardBody>
           </Card>
         ) : null}

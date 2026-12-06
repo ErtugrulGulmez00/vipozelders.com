@@ -70,7 +70,7 @@ test("yeni kurum bütün bölümleri görür; ödemeyle kademe yükselir", async
   await expect(page).toHaveURL(/\/kurum$/);
   for (const label of ["Etüt planı", "Ödevler", "Denemeler", "Çalışma salonu", "Muhasebe", "Koçluk ve kaynaklar", "Duyuru ve mesajlar"]) await expect(nav(page).getByRole("link", { name: label, exact: true })).toBeVisible();
   // Etüt merkezinde dershane bölümleri (sınıf programı ve yoklaması, defter, derslik, rapor) yok
-  for (const label of ["Ders programı", "Sınıf yoklaması", "Sınıf defteri", "Derslikler", "Raporlar"]) await expect(nav(page).getByRole("link", { name: label, exact: true })).toHaveCount(0);
+  for (const label of ["Ders programı", "Yoklama", "Sınıf defteri", "Derslikler", "Raporlar"]) await expect(nav(page).getByRole("link", { name: label, exact: true })).toHaveCount(0);
   await page.goto("/kurum/abonelik");
   await expect(page.getByText("Etüt Merkezi · 50 öğrenciye kadar")).toBeVisible();
 

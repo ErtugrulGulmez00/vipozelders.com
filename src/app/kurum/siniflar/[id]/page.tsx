@@ -8,6 +8,7 @@ import { WEEKDAY_NAMES, addDaysToDateString, minutesToTime, toLocalDateString } 
 import { attendanceReport } from "@/server/center/attendance";
 import { requireCenter } from "@/server/center/context";
 import { centerTeachers } from "@/server/center/groups";
+import { centerRoomNames } from "@/server/center/rooms";
 import { db } from "@/server/db";
 import { ArchiveGroupForm, DeleteSlotButton, GroupForm, GroupStudentsForm, SlotForm } from "../group-forms";
 
@@ -30,10 +31,11 @@ export default async function GroupPage({ params }: PageProps<"/kurum/siniflar/[
   // Sınıf programı ve sınıf yoklaması yalnızca dershanede
   const dershane = ctx.center.kind === "DERSHANE";
   const today = toLocalDateString(new Date());
-  const [teachers, allStudents, report] = await Promise.all([
+  const [teachers, allStudents, report, rooms] = await Promise.all([
     canManage ? centerTeachers(centerId) : Promise.resolve([]),
     canManage ? db.centerStudent.findMany({ where: { centerId, status: "ACTIVE" }, orderBy: [{ firstName: "asc" }, { lastName: "asc" }], select: { id: true, firstName: true, lastName: true, gradeName: true } }) : Promise.resolve([]),
     dershane ? attendanceReport(centerId, addDaysToDateString(today, -30), today, group.id) : Promise.resolve([]),
+    canManage && dershane ? centerRoomNames(centerId) : Promise.resolve([]),
   ]);
   const members = group.students.map((s) => s.student).sort((a, b) => a.firstName.localeCompare(b.firstName, "tr"));
   const reportById = new Map(report.map((r) => [r.studentId, r]));
@@ -116,7 +118,7 @@ export default async function GroupPage({ params }: PageProps<"/kurum/siniflar/[
           )}
           {canManage ? (
             <CardBody className="border-t border-slate-100">
-              <SlotForm groupId={group.id} teachers={teachers} defaultRoom={group.room} />
+              <SlotForm groupId={group.id} teachers={teachers} rooms={rooms} defaultRoom={group.room} />
             </CardBody>
           ) : null}
         </Card>
@@ -132,7 +134,7 @@ export default async function GroupPage({ params }: PageProps<"/kurum/siniflar/[
             <Card>
               <CardHeader title="Sınıf bilgileri" />
               <CardBody>
-                <GroupForm teachers={teachers} values={{ id: group.id, name: group.name, gradeName: group.gradeName, targetExam: group.targetExam, teacherId: group.teacherId, room: group.room, capacity: group.capacity }} />
+                <GroupForm teachers={teachers} rooms={rooms} values={{ id: group.id, name: group.name, gradeName: group.gradeName, targetExam: group.targetExam, teacherId: group.teacherId, room: group.room, capacity: group.capacity }} />
               </CardBody>
             </Card>
           </>
