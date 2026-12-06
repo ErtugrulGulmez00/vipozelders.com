@@ -5,7 +5,7 @@ import { Alert, Badge, Card, CardBody, CardHeader, EmptyState, PageHeader } from
 import { WEEKDAY_NAMES, minutesToTime } from "@/lib/dates";
 import { requireCenter } from "@/server/center/context";
 import { roomOverview } from "@/server/center/rooms";
-import { DeleteRoomButton, RoomForm } from "./room-forms";
+import { DeleteRoomButton, RegisterRoomButton, RoomForm } from "./room-forms";
 
 export const metadata: Metadata = { title: "Derslikler" };
 
@@ -15,6 +15,7 @@ export default async function RoomsPage() {
   const ctx = await requireCenter("students.view");
   const { rooms, conflicts, withoutRoom } = await roomOverview(ctx.center.id);
   const canManage = ctx.can("groups.manage");
+  const unregistered = rooms.filter((r) => !r.id).length;
   return (
     <>
       <SectionTabs ctx={ctx} group="program" active="derslikler" />
@@ -39,6 +40,14 @@ export default async function RoomsPage() {
           </CardBody>
         </Card>
       ) : null}
+      {canManage && unregistered > 1 ? (
+        <Alert tone="info" className="mb-4" title={`Programda ${unregistered} kayıtlı olmayan derslik var`}>
+          <p>Kaydedince derslik listesinde görünür, ders saatlerinde listeden seçilir ve kapasite uyarısı çalışır.</p>
+          <div className="mt-2">
+            <RegisterRoomButton count={unregistered} />
+          </div>
+        </Alert>
+      ) : null}
       {rooms.length === 0 ? (
         <EmptyState icon={<DoorOpen className="size-8" />} title="Henüz derslik yok" description="Derslikleri ekleyin; programdaki dersler derslik adına göre burada toplanır." />
       ) : (
@@ -51,6 +60,7 @@ export default async function RoomsPage() {
                 action={
                   <div className="flex items-center gap-1.5">
                     {!room.id ? <Badge tone="amber">Kayıtlı değil</Badge> : null}
+                    {canManage && !room.id ? <RegisterRoomButton name={room.name} /> : null}
                     {room.overCapacity.length ? <Badge tone="rose">Kapasite aşımı</Badge> : null}
                     {canManage && room.id ? <DeleteRoomButton roomId={room.id} name={room.name} /> : null}
                   </div>

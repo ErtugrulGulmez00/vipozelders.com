@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteRoomAction, saveRoomAction } from "@/actions/center/rooms";
+import { deleteRoomAction, registerRoomsAction, saveRoomAction } from "@/actions/center/rooms";
 import { ActionForm, FieldError, SubmitButton } from "@/components/forms/action-form";
 import { Field, Input } from "@/components/ui/form";
 
@@ -29,6 +29,18 @@ export function DeleteRoomButton({ roomId, name }: { roomId: string; name: strin
       <input type="hidden" name="roomId" value={roomId} />
       <SubmitButton variant="ghost" size="sm" className="text-rose-600" confirmMessage={`${name} dersliği silinsin mi? Programdaki ders saatleri değişmez.`}>
         Sil
+      </SubmitButton>
+    </ActionForm>
+  );
+}
+
+/** Programda geçen ama kayıtlı olmayan derslik: tek tıkla kaydet (name yoksa hepsi). */
+export function RegisterRoomButton({ name, count }: { name?: string; count?: number }) {
+  return (
+    <ActionForm action={registerRoomsAction} hideMessages={Boolean(name)}>
+      {name ? <input type="hidden" name="name" value={name} /> : null}
+      <SubmitButton size="sm" variant={name ? "outline" : "primary"} className={name ? "h-7 px-2.5 text-xs" : undefined} pendingText="Kaydediliyor…">
+        {name ? "Kaydet" : `Hepsini kaydet (${count})`}
       </SubmitButton>
     </ActionForm>
   );

@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { success, type ActionState } from "@/lib/action-state";
 import { centerAction, centerAudit } from "@/server/center/context";
 import { guard, int, opt, requiredText, str } from "@/server/center/form";
-import { deleteRoom, saveRoom } from "@/server/center/rooms";
+import { deleteRoom, roomOverview, saveRoom } from "@/server/center/rooms";
 
 // Derslikler.
 
@@ -34,5 +34,22 @@ export async function deleteRoomAction(_: ActionState, formData: FormData): Prom
     await centerAudit(auth.ctx, "room.delete", "CenterRoom", roomId);
     refresh();
     return success("Derslik silindi (programdaki ders saatleri değişmez).");
+  });
+}
+
+/** Programda adı geçen ama kayıtlı olmayan derslikleri kaydeder (tek ad ya da hepsi). */
+export async function registerRoomsAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  const auth = await centerAction("groups.manage", { section: "derslikler" });
+  if (!auth.ok) return auth.state;
+  return guard(async () => {
+    const only = opt(formData, "name", 40);
+    const { rooms } = await roomOverview(auth.ctx.center.id);
+    const names = rooms.filter((r) => !r.id && (!only || r.name === only)).map((r) => r.name);
+    for (const name of names) {
+      const room = await saveRoom(auth.ctx, null, { name, capacity: null, note: null });
+      await centerAudit(auth.ctx, "room.create", "CenterRoom", room.id);
+    }
+    refresh();
+    return success(names.length === 1 ? `${names[0]} kaydedildi; kapasitesini yazabilirsiniz.` : `${names.length} derslik kaydedildi.`);
   });
 }
