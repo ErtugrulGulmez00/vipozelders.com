@@ -90,8 +90,8 @@ export async function updateCenterSettingsAction(_: ActionState, formData: FormD
       where: { id: ctx.center.id },
       data: {
         name: requiredText(formData, "name", "Kurum adı", 3, 120),
-        // Pi Koç hesabı türünü kendisi değiştiremez (kapalı bölümler açılmasın)
-        kind: ctx.center.kind === "COACH" ? "COACH" : ((["ETUT", "KURS", "OTHER"] as const).find((k) => k === str(formData, "kind")) ?? ctx.center.kind),
+        // Pi Koç hesabı türünü kendisi değiştiremez; Dershane türünü yalnızca yönetim verir (kurum yalnızca koruyabilir)
+        kind: ctx.center.kind === "COACH" ? "COACH" : ((["ETUT", "KURS", "OTHER", ...(ctx.center.kind === "DERSHANE" ? (["DERSHANE"] as const) : [])] as const).find((k) => k === str(formData, "kind")) ?? ctx.center.kind),
         // Sabit hat da olabilir (0212 ...); serbest metin.
         phone: opt(formData, "phone", 30),
         email: email(formData, "email"),

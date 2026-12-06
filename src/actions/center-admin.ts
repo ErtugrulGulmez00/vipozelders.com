@@ -18,7 +18,7 @@ import { db } from "@/server/db";
 
 const DENIED = failure("Bu işlem için yönetici yetkisi gerekli.");
 const PLANS: CenterPlanName[] = CENTER_PLANS;
-const KINDS = ["ETUT", "KURS", "OTHER", "COACH"] as const;
+const KINDS = ["ETUT", "KURS", "DERSHANE", "OTHER", "COACH"] as const;
 
 const plan = (formData: FormData) => PLANS.find((p) => p === str(formData, "plan")) ?? "STARTER";
 const kind = (formData: FormData) => KINDS.find((k) => k === str(formData, "kind")) ?? "ETUT";

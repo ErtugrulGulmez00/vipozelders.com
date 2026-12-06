@@ -5,6 +5,8 @@ import type { Tone } from "@/components/ui/primitives";
 export const CENTER_KIND_LABEL: Record<string, string> = {
   ETUT: "Etüt merkezi",
   KURS: "Kurs merkezi",
+  // Dershane: ders programı, sınıf yoklaması, sınıf defteri, derslikler ve raporlar açılır; yalnızca yönetim seçer
+  DERSHANE: "Dershane",
   COACH: "Bireysel koç (Pi Koç)",
   OTHER: "Diğer eğitim kurumu",
 };

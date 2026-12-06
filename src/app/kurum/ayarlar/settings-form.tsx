@@ -69,7 +69,7 @@ export function CenterSettingsForm({ values, cities, initialDistricts }: { value
         {values.kind === "COACH" ? null : (
           <Field label="Kurum türü">
             <Select name="kind" defaultValue={values.kind}>
-              {Object.entries(CENTER_KIND_LABEL).filter(([value]) => value !== "COACH").map(([value, label]) => (
+              {Object.entries(CENTER_KIND_LABEL).filter(([value]) => value !== "COACH" && (value !== "DERSHANE" || values.kind === "DERSHANE")).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
