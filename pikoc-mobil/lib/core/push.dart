@@ -11,17 +11,22 @@ import 'session.dart';
 /// iOS Firebase ayarı derlemede verilir (GoogleService-Info.plist depoya konmaz; Codemagic ortam değişkenlerinden):
 /// --dart-define=FIREBASE_IOS_APP_ID=… FIREBASE_IOS_API_KEY=… FIREBASE_SENDER_ID=… FIREBASE_PROJECT_ID=…
 /// Verilmezse iOS'ta bildirimler kapalı kalır. Android google-services.json'dan okur.
+/// Firebase konsolu → Proje ayarları → Apple uygulaması com.pikampus.app
+const _iosAppId = '1:178217329716:ios:cd0239804bb7bbe89e9661';
+
 FirebaseOptions? _iosOptions() {
   // Değerler Codemagic'e elle yapıştırılır: baştaki/sondaki boşluk ve tırnak temizlenir
   String clean(String v) => v.trim().replaceAll(RegExp(r'''^["']+|["']+$'''), '');
-  final appId = clean(const String.fromEnvironment('FIREBASE_IOS_APP_ID'));
+  // Uygulama kimliği gizli değildir (uygulamanın içinde gider); Codemagic'te boş kalırsa buradaki kullanılır
+  final fromEnv = clean(const String.fromEnvironment('FIREBASE_IOS_APP_ID'));
+  final appId = fromEnv.startsWith('1:') ? fromEnv : _iosAppId;
   // Gerçek kimlik "1:<numara>:ios:<…>" biçimindedir; boş ya da yer tutucu değerde Firebase hiç başlatılmaz
   if (!appId.startsWith('1:')) return null;
   return FirebaseOptions(
     apiKey: clean(const String.fromEnvironment('FIREBASE_IOS_API_KEY')),
     appId: appId,
-    messagingSenderId: clean(const String.fromEnvironment('FIREBASE_SENDER_ID')),
-    projectId: clean(const String.fromEnvironment('FIREBASE_PROJECT_ID')),
+    messagingSenderId: clean(const String.fromEnvironment('FIREBASE_SENDER_ID', defaultValue: '178217329716')),
+    projectId: clean(const String.fromEnvironment('FIREBASE_PROJECT_ID', defaultValue: 'pi-kampus')),
     iosBundleId: 'com.pikampus.app',
   );
 }
