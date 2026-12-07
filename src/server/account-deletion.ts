@@ -1,4 +1,5 @@
 import { audit } from "./audit";
+import { db } from "./db";
 import { countRecentAttempts, recordLoginAttempt } from "./auth/rate-limit";
 import { notifyRole } from "./notifications";
 
@@ -18,11 +19,13 @@ export async function requestAccountDeletion(
   if ((await countRecentAttempts(key, 24 * 3_600_000)) > 0) return;
   await recordLoginAttempt(key, null, false);
   const text = reason?.trim().slice(0, 500);
+  // Pi Koç / kurum hesabı: yönetici kurum sayfasından sonuçlandırır
+  const center = user.role === "CENTER" ? await db.centerMember.findFirst({ where: { userId: user.id }, select: { centerId: true, center: { select: { name: true } } } }) : null;
   await notifyRole("ADMIN", {
     type: "account.deletion_request",
     title: "Hesap silme talebi",
-    body: `${user.firstName} ${user.lastName} (${user.email ?? user.username}) hesabının silinmesini istedi.${text ? ` Gerekçe: ${text}` : ""}`,
-    link: user.role === "TEACHER" ? `/yonetim/ogretmenler/${user.id}` : `/yonetim/ogrenciler/${user.id}`,
+    body: `${user.firstName} ${user.lastName} (${user.email ?? user.username}${center ? ` · ${center.center.name}` : ""}) hesabının silinmesini istedi.${text ? ` Gerekçe: ${text}` : ""}`,
+    link: center ? `/yonetim/kurumlar/${center.centerId}` : user.role === "TEACHER" ? `/yonetim/ogretmenler/${user.id}` : `/yonetim/ogrenciler/${user.id}`,
   });
   await audit({ actorId: user.id, action: "account.deletion_requested", entityType: "User", entityId: user.id, details: { reason: text ?? null, source: context.source }, ipAddress: context.ipAddress });
 }
